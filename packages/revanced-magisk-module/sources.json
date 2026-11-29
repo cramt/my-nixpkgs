@@ -3,18 +3,18 @@
     "googlephotos": {
       "apk": {
         "all": {
-          "hash": "sha256-3GQHthh2r2goNvjE2+V4IBCErUj+gQkQl3a9XIruRAk=",
+          "hash": "sha256-+iPZl1dUOeVgQm5HbTC8UK0DumbILbImDMNlMpkY2f8=",
           "name": "googlephotos-devanced-v7.92.0.977185651-all.apk"
         }
       },
       "brand": "devanced",
       "module": {
         "all": {
-          "hash": "sha256-DkBttxP3BK+N7XyLOkotjdtGwPPfCzXTOgqdC+s04Bc=",
+          "hash": "sha256-8lRw+K6D3Uwhib52y6wEo4INNuaQ9XtHblD08pxjUzM=",
           "name": "googlephotos-devanced-module-v7.92.0.977185651-all.zip"
         }
       },
-      "tag": "20221129",
+      "tag": "20221131",
       "version": "7.92.0.977185651"
     },
     "music": {
@@ -84,5 +84,5 @@
       "version": "21.30.216"
     }
   },
-  "version": "20221130"
+  "version": "20221131"
 }
