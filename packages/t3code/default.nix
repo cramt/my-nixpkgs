@@ -13,6 +13,8 @@
 #    formatelf and versionCheckHomeHook.
 #
 # version + hashes live in sources.json, rewritten by `nix run .#update -- t3code`.
+# `sources` and `deviceToolsDir` are arguments so t3code-fork can build another
+# repo's branch with this same recipe (a sources.json with owner/repo/rev).
 {
   lib,
   stdenv,
@@ -56,19 +58,25 @@
   libxfixes,
   libxrandr,
   libxcb,
+  sources ? lib.importJSON ./sources.json,
+  deviceToolsDir ? ./device-tools,
 }: let
-  sources = lib.importJSON ./sources.json;
   inherit (sources) version;
+  owner = sources.owner or "pingdotgg";
+  repo = sources.repo or "t3code";
   pname = "t3code";
   pnpm = pnpm_11;
   electron = electron_44;
 
-  src = fetchFromGitHub {
-    owner = "pingdotgg";
-    repo = "t3code";
-    tag = "v${version}";
-    inherit (sources) hash;
-  };
+  src = fetchFromGitHub ({
+      inherit owner repo;
+      inherit (sources) hash;
+    }
+    // (
+      if sources ? rev
+      then {inherit (sources) rev;}
+      else {tag = "v${version}";}
+    ));
 
   # The web build's third-party-licenses vite plugin downloads SPDX license
   # texts unless they are already cached under .generated/. update.sh reads
@@ -255,7 +263,7 @@ in
       # Serve the preview browser from the store instead of downloading it
       # into ~/.t3 (see headlessShell). The installed-check runs before any
       # download, so it always hits and the installer never starts.
-      browserPin=$(sed -n 's/^const VERSION = "\(.*\)";/\1/p' apps/server/src/preview/PreviewBrowser.ts)
+      browserPin=$(sed -n 's/^\(export \)\{0,1\}const VERSION = "\(.*\)";/\2/p' apps/server/src/preview/PreviewBrowser.ts)
       if [[ "$browserPin" != "${headlessShell.version}" ]]; then
         echo "error: upstream pins chrome-headless-shell $browserPin, rerun update.sh" >&2
         exit 1
@@ -380,14 +388,17 @@ in
 
     passthru = {
       inherit appName headlessShell resourceMonitor spdxLicenses;
-      deviceTools = callPackage ./device-tools.nix {inherit src;};
+      deviceTools = callPackage ./device-tools.nix {inherit src deviceToolsDir;};
       speech = callPackage ./speech-models.nix {inherit src;};
     };
 
     meta = {
       description = "Control surface for coding agents";
       homepage = "https://t3.codes";
-      changelog = "https://github.com/pingdotgg/t3code/releases/tag/v${version}";
+      changelog =
+        if sources ? rev
+        then "https://github.com/${owner}/${repo}/commits/${sources.rev}"
+        else "https://github.com/${owner}/${repo}/releases/tag/v${version}";
       license = lib.licenses.mit;
       sourceProvenance = [lib.sourceTypes.fromSource];
       mainProgram = "t3";

@@ -20,11 +20,12 @@
   stdenv,
   symlinkJoin,
   src,
+  deviceToolsDir ? ./device-tools,
 }: let
   required = lib.importJSON "${src}/apps/server/src/device/deviceToolVersions.json";
 
   tool = name: let
-    npmRoot = ./device-tools/${name};
+    npmRoot = deviceToolsDir + "/${name}";
     locked = (lib.importJSON "${npmRoot}/package-lock.json").packages."node_modules/${name}".version;
     version = required.${name};
     nodeModules = importNpmLock.buildNodeModules {
