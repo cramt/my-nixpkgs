@@ -1,0 +1,12 @@
+{
+  "rev": "02c1e1a7213f96a4826e59f6280dcb4be909d95d",
+  "pnpmDepsHash": "sha256-KSZB4bo/K4M/Y5OLeODHLug4HJNjDAAgPOC/qH5tg0o=",
+  "expoTemplate": {
+    "version": "58.0.36",
+    "hash": "sha256-3hn2d+l/ysfZsfnZRZ/FUzrQUBiC9SdqyhCBTFABkQA="
+  },
+  "gradle": {
+    "version": "9.4.1",
+    "hash": "sha256-KrKVjyoeURIMMmytbzhRU7sR7pOzwhbF/M6/37t+xss="
+  }
+}

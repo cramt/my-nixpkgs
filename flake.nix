@@ -28,6 +28,9 @@
           # zed-delta and steamlink are unfree. This only covers the flake's own
           # outputs; the overlay follows whatever the consumer's config says.
           config.allowUnfree = true;
+          # t3code-fork-android builds with androidenv's SDK, which refuses to
+          # evaluate until its license is accepted.
+          config.android_sdk.accept_license = true;
           overlays = [self.overlays.default];
         }));
   in {
