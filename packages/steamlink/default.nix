@@ -63,7 +63,7 @@
   libxshmfence,
   openxr-loader,
   sndio,
-  xorg,
+  libxtst,
   libva,
   librsvg,
   cairo,
@@ -207,7 +207,7 @@ in
       libxshmfence
       openxr-loader
       sndio
-      xorg.libXtst
+      libxtst
       libva
       librsvg
       cairo

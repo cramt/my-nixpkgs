@@ -49,7 +49,13 @@
   nss,
   udev,
   vulkan-loader,
-  xorg,
+  libx11,
+  libxcomposite,
+  libxdamage,
+  libxext,
+  libxfixes,
+  libxrandr,
+  libxcb,
 }: let
   sources = lib.importJSON ./sources.json;
   inherit (sources) version;
@@ -122,13 +128,13 @@
       nss
       stdenv.cc.cc.lib
       udev
-      xorg.libX11
-      xorg.libXcomposite
-      xorg.libXdamage
-      xorg.libXext
-      xorg.libXfixes
-      xorg.libXrandr
-      xorg.libxcb
+      libx11
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxrandr
+      libxcb
     ];
     installPhase = ''
       mkdir -p $out/libexec
