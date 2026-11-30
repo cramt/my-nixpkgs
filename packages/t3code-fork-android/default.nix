@@ -1,5 +1,7 @@
-# The fork's sideloadable Android app, "Codefork (unofficial)"
-# (io.github.cramt.codefork, FORK.md's "Car mode" in cramt/t3code). Same build
+# The fork's Android app, under T3 Code's own identity
+# (com.t3tools.t3code, FORK.md's "Car mode" in cramt/t3code), so it replaces
+# the official app on the phone; Android only lets it in once that one is
+# uninstalled, since it's signed with a different key. Same build
 # as the fork's `vp run fork:android` (scripts/fork/build-android.ts): expo
 # prebuild with T3CODE_FORK_BUILD=1, then a release assembly for arm64-v8a,
 # signed with the debug key. The package is the APK itself, as microg-re.
@@ -173,7 +175,7 @@ in
     dontFixup = true;
 
     passthru = {
-      packageName = "io.github.cramt.codefork";
+      packageName = "com.t3tools.t3code";
       inherit android expoTemplate;
     };
 
