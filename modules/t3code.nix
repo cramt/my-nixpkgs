@@ -11,6 +11,8 @@
 #    from the store instead of downloaded by the UI
 #  - projects and scheduled tasks, applied to the running server by
 #    t3code-declare after every start (see packages/t3code-declare)
+#  - with the fork (t3code-fork): trust by tailnet identity and declared peer
+#    links, with no shared secret or pairing code (`tailnet`)
 #
 # The user unit is a NixOS one (/etc/systemd/user), so switch-to-configuration
 # restarts it when it changes.
@@ -295,6 +297,24 @@ self: {
     if lib.elem cfg.host ["0.0.0.0" "::" ""]
     then "127.0.0.1"
     else cfg.host;
+
+  # tailnet: the fork's own trust (FORK.md "Tailnet trust and declared links"
+  # in cramt/t3code). The server asks tailscaled who each connection is; caddy,
+  # which sees the real client, reaches it over a socket only caddy's group can
+  # open and names the client in a header the server reads nowhere else.
+  tl = cfg.tailnet;
+  tailnetProxySocket = "/run/t3code-tailnet/proxy.sock";
+  nodeNamePattern = "[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?";
+  tailnetConfig = json.generate "t3code-tailnet.json" ({
+      inherit (tl) tailscaledSocket trustedClients;
+      links =
+        lib.mapAttrsToList (node: l: {
+          inherit node;
+          inherit (l) urls access;
+        })
+        tl.links;
+    }
+    // lib.optionalAttrs tl.proxy.enable {proxySocket = tailnetProxySocket;});
 
   # Attr names become ids (`nix:<name>`); the reconciler splits on ':'.
   idName = lib.types.strMatching "[A-Za-z0-9_-]+";
@@ -610,6 +630,67 @@ in {
           tailnet address here on a machine where other local users exist:
           a process on the host that dials the tailnet name connects from it.
         '';
+      };
+    };
+
+    tailnet = {
+      enable = lib.mkEnableOption ''
+        trust by tailnet identity (cramt/t3code's fork only): requests from
+        `trustedClients` need no pairing, and `links` are kept without pairing
+        codes. Upstream auth stays as it is for everyone else
+      '';
+      tailscaledSocket = lib.mkOption {
+        type = lib.types.str;
+        default = "/var/run/tailscale/tailscaled.sock";
+        description = "tailscaled's LocalAPI socket, asked who each tailnet connection is.";
+      };
+      trustedClients = lib.mkOption {
+        type = lib.types.listOf (lib.types.strMatching "(${nodeNamePattern}|tag:[A-Za-z0-9][A-Za-z0-9-]*)");
+        default = [];
+        example = ["saturn" "tag:t3-client"];
+        description = ''
+          Tailnet nodes (MagicDNS host labels) or ACL tags whose requests are
+          the owner here, with no credential. Never list a node whose tailnet
+          address carries other people's traffic: a reverse proxy relaying the
+          internet over the tailnet, or a host with untrusted local users. Its
+          identity stands for all of them.
+        '';
+      };
+      links = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.submodule {
+          options = {
+            urls = lib.mkOption {
+              type = lib.types.nonEmptyListOf peerUrl;
+              example = ["https://luna.example.ts.net"];
+              description = "Origins the peer answers at, tried in order.";
+            };
+            access = lib.mkOption {
+              type = lib.types.enum ["read-only" "approval-required" "auto-accept-edits" "auto" "full-access"];
+              default = "approval-required";
+              description = "What this environment's agents may do on the peer.";
+            };
+          };
+        });
+        default = {};
+        description = ''
+          Peer servers to stay linked to, keyed by the node each runs on. Each
+          side offers the other a one-time code over the tailnet, and the
+          receiver links to its own declared address with it, so this works
+          between servers that don't trust each other as clients. Both sides
+          must declare the link. Dropping one doesn't unlink it.
+        '';
+      };
+      proxy = {
+        enable = lib.mkEnableOption ''
+          a caddy site that reaches the server over a Unix socket in
+          /run/t3code-tailnet, naming each client's address for the server
+          to ask tailscaled about. Only caddy's group can open the socket
+        '';
+        virtualHost = lib.mkOption {
+          type = lib.types.str;
+          example = "https://saturn.example.ts.net:443";
+          description = "caddy site address. TLS and who may reach it are the host's business.";
+        };
       };
     };
 
@@ -1043,6 +1124,53 @@ in {
           RestartSec = 10;
         };
       };
+    })
+
+    (lib.mkIf tl.enable {
+      assertions = [
+        {
+          assertion = cfg.enable;
+          message = "services.t3code.tailnet needs services.t3code.enable.";
+        }
+        {
+          assertion = cfg.package.isFork or false;
+          message = "services.t3code.tailnet is a feature of cramt/t3code (my-nixpkgs' t3code-fork); ${cfg.package.name} would ignore it.";
+        }
+        {
+          assertion = !tn.enable;
+          message = "services.t3code.tailnet replaces trustTailnet: the old proxy injects the shared secret for every tailnet client, which would trust nodes tailnet.trustedClients leaves out.";
+        }
+        {
+          assertion = lib.all (n: builtins.match nodeNamePattern n != null) (lib.attrNames tl.links);
+          message = "services.t3code.tailnet.links are keyed by MagicDNS host label ([a-z0-9-]): ${toString (lib.attrNames tl.links)}.";
+        }
+        {
+          assertion = tl.links != {} -> cfg.linkedEnvironments.enable;
+          message = "services.t3code.tailnet.links needs linkedEnvironments.enable: upstream refuses to link with the beta off.";
+        }
+        {
+          assertion = tl.links != {} || tl.trustedClients != [];
+          message = "services.t3code.tailnet is enabled with no trustedClients and no links, so it does nothing.";
+        }
+      ];
+
+      systemd.user.services.t3code.environment.T3CODE_TAILNET_CONFIG = "${tailnetConfig}";
+    })
+
+    (lib.mkIf (tl.enable && tl.proxy.enable) {
+      services.caddy.enable = true;
+      # setgid, so the socket the server makes in here is caddy's group too.
+      systemd.tmpfiles.settings."10-t3code-tailnet"."/run/t3code-tailnet".d = {
+        inherit (cfg) user;
+        group = config.services.caddy.group;
+        mode = "2750";
+      };
+      # header_up replaces whatever the client sent under that name.
+      services.caddy.virtualHosts.${tl.proxy.virtualHost}.extraConfig = ''
+        reverse_proxy unix/${tailnetProxySocket} {
+          header_up T3-Tailnet-Client {remote_host}
+        }
+      '';
     })
 
     (lib.mkIf tn.enable {

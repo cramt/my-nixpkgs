@@ -388,6 +388,8 @@ in
 
     passthru = {
       inherit appName headlessShell resourceMonitor spdxLicenses;
+      # cramt/t3code's server features (FORK.md there), e.g. services.t3code.tailnet.
+      isFork = owner == "cramt";
       deviceTools = callPackage ./device-tools.nix {inherit src deviceToolsDir;};
       speech = callPackage ./speech-models.nix {inherit src;};
     };

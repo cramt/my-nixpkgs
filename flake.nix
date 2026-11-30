@@ -214,6 +214,68 @@
                 cp ${config.services.caddy.configFile} $out
               '';
             };
+
+        # The fork's tailnet trust: its caddy site validates, the server gets
+        # the config, and the combinations that can't work fail eval.
+        t3code-module-tailnet = let
+          hostWith = tailnetModule:
+            lib.nixosSystem {
+              inherit system;
+              modules = [
+                self.nixosModules.t3code
+                tailnetModule
+                {
+                  boot.isContainer = true;
+                  system.stateVersion = "26.05";
+                  users.users.alice.isNormalUser = true;
+                  services.caddy.virtualHosts."alice.ts.example.com".logFormat = "output discard";
+                  services.t3code = {
+                    enable = true;
+                    user = "alice";
+                    linkedEnvironments.enable = true;
+                    tailnet = {
+                      enable = true;
+                      trustedClients = ["desk" "tag:t3-client"];
+                      links.desk = {
+                        urls = ["https://desk.tail1234.ts.net"];
+                        access = "full-access";
+                      };
+                      proxy = {
+                        enable = true;
+                        virtualHost = "alice.ts.example.com";
+                      };
+                    };
+                  };
+                }
+              ];
+            };
+          failing = host: lib.any (a: !a.assertion) host.config.assertions;
+          inherit ((hostWith {services.t3code.package = self.packages.${system}.t3code-fork;})) config;
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+          assert lib.assertMsg (builtins.all (a: a.assertion) config.assertions) "t3code-module-tailnet: an assertion failed";
+          assert lib.assertMsg (failing (hostWith {})) "t3code-module-tailnet: upstream's package took the fork's tailnet options";
+          assert lib.assertMsg (failing (hostWith {
+            services.t3code.package = self.packages.${system}.t3code-fork;
+            services.t3code.trustTailnet = {
+              enable = true;
+              virtualHost = "other.ts.example.com";
+            };
+            services.t3code.sharedSecretFile = "/run/secrets/t3code";
+          })) "t3code-module-tailnet: trustTailnet and tailnet together passed";
+          assert lib.assertMsg (failing (hostWith {
+            services.t3code.package = self.packages.${system}.t3code-fork;
+            services.t3code.tailnet.links."Not-A-Node" = {urls = ["https://x.example"];};
+          })) "t3code-module-tailnet: a link keyed by something other than a MagicDNS label passed";
+            pkgs.linkFarm "t3code-module-tailnet-check" {
+              "t3code.service" = config.systemd.user.units."t3code.service".unit;
+              "Caddyfile" = pkgs.runCommand "t3code-module-tailnet-caddy-validate" {} ''
+                export HOME=$TMPDIR XDG_DATA_HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR
+                ${lib.getExe config.services.caddy.package} validate --adapter caddyfile --config ${config.services.caddy.configFile}
+                grep -q 'header_up T3-Tailnet-Client {remote_host}' ${config.services.caddy.configFile}
+                cp ${config.services.caddy.configFile} $out
+              '';
+            };
       }
       # A VM test, so x86_64 only: that's where CI has KVM.
       // lib.optionalAttrs (system == "x86_64-linux") {
