@@ -1,5 +1,5 @@
 {
-  "version": "0.20.1",
+  "version": "0.20.2",
   "files": {
     "x86_64-linux": "posthog-cli-x86_64-unknown-linux-musl.tar.gz",
     "aarch64-linux": "posthog-cli-aarch64-unknown-linux-musl.tar.gz",
@@ -7,9 +7,9 @@
     "aarch64-darwin": "posthog-cli-aarch64-apple-darwin.tar.gz"
   },
   "hashes": {
-    "aarch64-darwin": "sha256-bkD6y8Lia6ybAzPbP3/EYzD7hwfSi7ugTStJ9vn2blA=",
-    "aarch64-linux": "sha256-9BXKtewgN57zX83dQbtORp4+iMTMczZfqemf+K/dp6I=",
-    "x86_64-darwin": "sha256-dXLf5RxCXhhQacyhJ/WZgKy3CCNw/1rM5jvzuE5CVnk=",
-    "x86_64-linux": "sha256-PhUukkp9zFGliGTYcNwsH2/IShgW83r6nu4gKSjrqbo="
+    "aarch64-darwin": "sha256-bFxt2k1087H8qpI0Fa1L05iz7PeBqQEX4B8Ks2eg4FY=",
+    "aarch64-linux": "sha256-0Jh2D02DWr5vvanzD/deRTVCCHTcUXJQLLa6Utwv4mE=",
+    "x86_64-darwin": "sha256-kchJrZHIy6fUMaO4mGFWvZZ7hSS4rzy1m3jucrQptgc=",
+    "x86_64-linux": "sha256-53BnYSIAqhYTBiucOTTpayrvGYc0AzBYHvqMd9uL8SQ="
   }
 }
