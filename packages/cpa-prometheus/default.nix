@@ -22,6 +22,13 @@ buildGoModule (finalAttrs: {
 
   vendorHash = "sha256-2A03xSNYVaszGFPJyw4gctArRfpDlH+KcFWWsceDW4o=";
 
+  # Claude's usage endpoint reports utilization in percent, but the plugin's
+  # ratio() reads anything <= 1 as already a fraction, so a window at 1% used
+  # exports remaining_ratio 0 and the insight-driver gate thinks the week is
+  # spent. https://github.com/giovannirco/cpa-prometheus-plugin/issues/5 -
+  # drop the patch when a release fixes it (it fails to apply once it does).
+  patches = [./claude-utilization-is-percent.patch];
+
   # c-shared needs cgo, which buildGoModule already enables on linux; the
   # version ldflag is what the plugin reports in its registration metadata.
   ldflags = [
