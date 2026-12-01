@@ -30,7 +30,8 @@ type Schedule =
   | { type: "interval"; everyMs: number }
   | { type: "fixed_time"; timeOfDay: string; weekdays?: number[] }
   | { type: "once"; runAt: string }
-  | { type: "webhook" };
+  | { type: "webhook" }
+  | { type: "quota"; checkEveryMs: number; minWeeklySurplus: number; minSessionLeft: number };
 
 type WorkspaceStrategy =
   | { type: "root"; branch?: string }

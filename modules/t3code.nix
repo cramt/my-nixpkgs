@@ -185,6 +185,12 @@ self: {
             type = "once";
             inherit (t.schedule.once) runAt;
           }
+          else if t.schedule ? quota
+          then {
+            type = "quota";
+            checkEveryMs = t.schedule.quota.checkMinutes * 60000;
+            inherit (t.schedule.quota) minWeeklySurplus minSessionLeft;
+          }
           # URL token only: callers are on this host and read the URL from
           # webhookUrlFile, which is already the secret.
           else {type = "webhook";};
@@ -830,6 +836,36 @@ in {
                 type = lib.types.submodule {};
                 description = "Run on every request to the URL in webhookUrlFile.";
               };
+              quota = lib.mkOption {
+                type = lib.types.submodule {
+                  options = {
+                    checkMinutes = lib.mkOption {
+                      type = lib.types.ints.positive;
+                      default = 5;
+                      description = "How often the server decides.";
+                    };
+                    minWeeklySurplus = lib.mkOption {
+                      type = lib.types.numbers.between (-1) 1;
+                      default = 0.1;
+                      description = ''
+                        Weekly quota left minus the share of the week still to run, for
+                        the account spent next (soonest weekly reset), in account-weeks.
+                      '';
+                    };
+                    minSessionLeft = lib.mkOption {
+                      type = lib.types.numbers.between 0 1;
+                      default = 0.5;
+                      description = "Share of that account's session (5-hour) window left.";
+                    };
+                  };
+                };
+                description = ''
+                  The fork's quota-gated schedule (cramt/t3code FORK.md, "Quota-gated
+                  tasks"): run whenever the provider quota the run would spend is
+                  ahead of pace and the task's project has no live thread. Needs the
+                  fork's server (t3code-fork).
+                '';
+              };
             };
             example = {daily.timeOfDay = "07:30";};
           };
@@ -978,6 +1014,12 @@ in {
         {
           assertion = lib.all (t: t.schedule ? interval -> t.schedule.interval.minutes >= 1) (lib.attrValues cfg.scheduledTasks);
           message = "services.t3code.scheduledTasks: intervals are at least a minute.";
+        }
+        {
+          # Upstream's server refuses a schedule kind it doesn't know.
+          assertion = lib.any (t: t.schedule ? quota) (lib.attrValues cfg.scheduledTasks)
+            -> lib.hasInfix "-fork." cfg.package.version;
+          message = "services.t3code.scheduledTasks: schedule.quota needs the fork's server (package = pkgs.t3code-fork).";
         }
         {
           assertion = cfg.speech.extraModels != [] -> cfg.speech.model != null;
