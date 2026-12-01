@@ -191,6 +191,7 @@ self: {
             checkEveryMs = t.schedule.quota.checkMinutes * 60000;
             inherit (t.schedule.quota) minWeeklySurplus minSessionLeft;
           }
+          // lib.optionalAttrs (t.schedule.quota.minFreeGiB != null) {inherit (t.schedule.quota) minFreeGiB;}
           # URL token only: callers are on this host and read the URL from
           # webhookUrlFile, which is already the secret.
           else {type = "webhook";};
@@ -856,6 +857,11 @@ in {
                       type = lib.types.numbers.between 0 1;
                       default = 0.5;
                       description = "Share of that account's session (5-hour) window left.";
+                    };
+                    minFreeGiB = lib.mkOption {
+                      type = lib.types.nullOr lib.types.ints.positive;
+                      default = null;
+                      description = "Free space needed on the project's checkout, the temp dir and the server's data dir. Unchecked when null.";
                     };
                   };
                 };
