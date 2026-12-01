@@ -25,13 +25,13 @@ in
   # a package is defined in, and that would be nixpkgs'.
   (buildGoLatestModule.override {inherit go;}) (finalAttrs: {
     pname = "terraform-provider-posthog";
-    version = "1.1.3";
+    version = "1.1.4";
 
     src = fetchFromGitHub {
       owner = "PostHog";
       repo = "terraform-provider-posthog";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-l9uwsGsB2xGrBf9iltjbVXxjuc5sMeDWiMgLpX2I6kM=";
+      hash = "sha256-2hY+b9zuevAjaH5bVVvAO2T36livth5pu/B+UzD7zkA=";
     };
 
     # The repo commits its vendor/ directory.
