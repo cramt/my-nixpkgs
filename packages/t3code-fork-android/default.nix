@@ -95,6 +95,18 @@ in
       # found; try dropping it (and the jvmargs bump in preConfigure) when the
       # Kotlin Gradle plugin moves past 2.2.
       "-Pkotlin.compiler.execution.strategy=in-process"
+      # Release lint (lintVital*, which assembleRelease runs in every module)
+      # reads Google's live indexes: the Play SDK Index
+      # (dl.google.com/play-sdk/index/snapshot.gz) and Google Maven's
+      # master-index and group-index files. Unversioned URLs that change under
+      # their recorded hashes, so deps.json went stale with no upstream change.
+      # Lint adds nothing to the APK; the fork's own builds still run it.
+      "-x"
+      "lintVitalAnalyzeRelease"
+      "-x"
+      "lintVitalReportRelease"
+      "-x"
+      "lintVitalRelease"
     ];
 
     nativeBuildInputs = [
