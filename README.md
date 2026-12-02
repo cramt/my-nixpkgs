@@ -24,7 +24,7 @@ pushes builds to [cramt.cachix.org](https://cramt.cachix.org).
 | `steamlink` | Valve Steam Link client, aarch64 only |
 | `t3code`, `t3code-desktop`, `t3code-device-tools` | T3 Code server/CLI, desktop app, and the Device panel's npm tools, from upstream nightlies |
 | `t3code-fork`, `t3code-fork-desktop` | The same, built from Alex's fork ([cramt/t3code](https://github.com/cramt/t3code), `main`) and bumped to its head |
-| `t3code-fork-android` | The Android APK of Alex's T3 Code fork (as `com.t3tools.t3code`, replacing the official app; with car mode for Android Auto), built from source at `t3code-fork`'s rev. x86_64-linux builds it; the APK is arm64 |
+| `t3code-fork-android` | The Android APK of Alex's T3 Code fork (as `com.t3tools.t3code`, replacing the official app; with car mode for Android Auto), built from source at `t3code-fork`'s rev, in three parts (native Gradle build, JS bundle, final merge) so a TypeScript-only bump reuses the cached native build. x86_64-linux builds it; the APK is arm64 |
 | `t3code-declare` | Applies declared projects and scheduled tasks to a running T3 Code server (used by `nixosModules.t3code`) |
 | `terraform-provider-better-uptime`, `terraform-provider-mimir`, `terraform-provider-posthog` | OpenTofu/Terraform providers nixpkgs doesn't package, built with its `mkProvider` so `opentofu.withPlugins` takes them |
 | `zed-delta` | Zed's Delta agent (not git-delta, so not `delta`) |

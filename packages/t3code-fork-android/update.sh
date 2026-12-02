@@ -6,10 +6,14 @@
 #  - .expoTemplate: expo-template-bare-minimum at the sdk-<expo major> dist-tag,
 #    what `expo prebuild` would otherwise download, and .gradle, the Gradle
 #    its wrapper names.
-#  - .pnpmDepsHash: the mobile workspace's deps, by building with a fake hash.
+#  - .pnpmDepsHash, .nativeSrcHash, .jsResHash: fixed-output hashes (the
+#    mobile workspace's deps, the native build's cut of the source, the JS
+#    bundle's images), each by building with a fake hash.
 #  - deps.json: Gradle's lockfile. mitmCache.updateScript runs the release
 #    build with network through a recording proxy and writes every file it
-#    fetched. Slow (a full build, several minutes), so only on a rev change.
+#    fetched. A full native build (near two hours), so only when one of its
+#    inputs moved: the native source, the pnpm deps, the template or Gradle.
+#    A TypeScript-only bump keeps the old one.
 set -euo pipefail
 
 sources=${1:-sources.json}
@@ -33,6 +37,7 @@ set_field() {
 }
 
 set_field .rev "$rev"
+before=$(jq -c '{pnpmDepsHash, nativeSrcHash, expoTemplate, gradle}' "$sources")
 
 expo=$(curl -fsSL "https://raw.githubusercontent.com/$repo/$rev/apps/mobile/package.json" | jq -er .dependencies.expo)
 tag=sdk-$(sed 's/^[^0-9]*//; s/\..*//' <<<"$expo")
@@ -54,15 +59,28 @@ fi
 echo "  .expoTemplate: $(jq -c .expoTemplate "$sources")"
 echo "  .gradle: $(jq -c .gradle "$sources")"
 
-set_field .pnpmDepsHash "$fake"
-got=$(nix build --no-link .#t3code-fork-android.pnpmDeps 2>&1 | grep -oP 'got:\s+\Ksha256-\S+' || true)
-if [ -z "$got" ]; then
-  echo "could not resolve .pnpmDepsHash" >&2
-  exit 1
-fi
-echo "  .pnpmDepsHash: $got"
-set_field .pnpmDepsHash "$got"
+# Builds attr with a fake hash in field and takes the one Nix reports.
+resolve_hash() {
+  local field=$1 attr=$2 got
+  set_field "$field" "$fake"
+  got=$(nix build --no-link ".#t3code-fork-android.$attr" 2>&1 | grep -oP 'got:\s+\Ksha256-\S+' || true)
+  if [ -z "$got" ]; then
+    echo "could not resolve $field" >&2
+    exit 1
+  fi
+  echo "  $field: $got"
+  set_field "$field" "$got"
+}
 
+resolve_hash .pnpmDepsHash pnpmDeps
+resolve_hash .nativeSrcHash nativeSrc
+# Builds the JS bundle, which checks nativeSrcHash, so after it.
+resolve_hash .jsResHash jsRes
+
+if [ "$(jq -c '{pnpmDepsHash, nativeSrcHash, expoTemplate, gradle}' "$sources")" = "$before" ]; then
+  echo "  deps.json: native inputs unchanged, keeping it"
+  exit 0
+fi
 # Writes packages/t3code-fork-android/deps.json, relative to the repo root
 # (the flake's update app runs from there).
 echo "  deps.json: recording the Gradle build"
