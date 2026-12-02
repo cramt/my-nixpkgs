@@ -119,6 +119,8 @@
                 boot.isContainer = true;
                 system.stateVersion = "26.05";
                 users.users.alice.isNormalUser = true;
+                # The Antigravity driver pins nixpkgs' agy, which is unfree.
+                nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "antigravity-cli";
                 # The default per-site log under /var/log is unopenable in the
                 # sandbox, where the check runs `caddy validate`.
                 services.caddy.virtualHosts."alice.ts.example.com".logFormat = "output discard";
@@ -128,6 +130,9 @@
                   sharedSecretFile = "/run/secrets/t3code";
                   providers.codex = false;
                   customModels.claudeAgent = [{slug = "example/model";}];
+                  # Both, so the binaryPath pin and customModels have to merge.
+                  providers.antigravity = true;
+                  customModels.antigravity = [{slug = "example/gemini";}];
                   settings.continueThreadsAfterServerUpdate = true;
                   secretSettings."usageLimitSources.cliproxy.managementKey" = "/run/secrets/cliproxy";
                   linkedEnvironments = {

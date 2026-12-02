@@ -36,7 +36,12 @@ self: {
   # Every driver t3code ships. Unknown driver envelopes are preserved verbatim
   # upstream, so a typo'd key would otherwise sit in settings.json as a
   # phantom provider with nothing complaining.
-  knownDrivers = ["codex" "claudeAgent" "cursor" "grok" "opencode" "pi"];
+  knownDrivers = ["codex" "claudeAgent" "cursor" "grok" "opencode" "pi" "antigravity"];
+
+  # Pinned per driver so the server never fetches its own runtime: with no
+  # binaryPath, Antigravity downloads `agy` into the data dir and self-updates
+  # it there, outside the store. An explicit binaryPath wins over that.
+  driverBinaries = {antigravity = lib.getExe pkgs.antigravity-cli;};
   declaredDrivers = lib.unique (lib.attrNames cfg.providers ++ lib.attrNames cfg.customModels);
 
   # Both shapes, because both are live upstream: `providers.<kind>` is the
@@ -47,11 +52,13 @@ self: {
   providerSettings = lib.optionalAttrs (declaredDrivers != []) {
     providers = lib.mapAttrs (_: enabled: {inherit enabled;}) cfg.providers;
     providerInstances = lib.genAttrs declaredDrivers (driver:
-      {inherit driver;}
-      // lib.optionalAttrs (cfg.providers ? ${driver}) {enabled = cfg.providers.${driver};}
-      // lib.optionalAttrs (cfg.customModels ? ${driver}) {
-        config.customModels = map (lib.filterAttrs (_: v: v != null)) cfg.customModels.${driver};
-      });
+      lib.foldl' lib.recursiveUpdate {inherit driver;} [
+        (lib.optionalAttrs (cfg.providers ? ${driver}) {enabled = cfg.providers.${driver};})
+        (lib.optionalAttrs (driverBinaries ? ${driver}) {config.binaryPath = driverBinaries.${driver};})
+        (lib.optionalAttrs (cfg.customModels ? ${driver}) {
+          config.customModels = map (lib.filterAttrs (_: v: v != null)) cfg.customModels.${driver};
+        })
+      ]);
   };
 
   simlockHosts = cfg.devices.simlock.hosts;
