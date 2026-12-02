@@ -1,5 +1,5 @@
 {
-  "version": "2.42.0",
+  "version": "2.43.0",
   "files": {
     "x86_64-linux": "op_linux_amd64_v@version@.zip",
     "aarch64-linux": "op_linux_arm64_v@version@.zip",
@@ -8,10 +8,10 @@
     "aarch64-darwin": "op_apple_universal_v@version@.pkg"
   },
   "hashes": {
-    "aarch64-darwin": "sha256-gGfcsNLfn2B57i6BXv744fkXpcS18SOtEbPtlK7JGfk=",
-    "aarch64-linux": "sha256-5Ww3n6uvs5POaZJY5IRpSr5GSHD7QfNc4bXD8XhoumE=",
-    "armv7l-linux": "sha256-fxDoLyNohT4b8R6vn7oTh9IFgT7go4pCegB1pIgeAo4=",
-    "i686-linux": "sha256-BCFIezycIPkhY4d0geLC0mWTa7USyV3YktaZzf8iZmY=",
-    "x86_64-linux": "sha256-Jh/jhEpD5+g6PYXoqfNkEXKUNqHTrdHcfdRsu87r6eU="
+    "aarch64-darwin": "sha256-kXLAKVtulA6cmXMtheNGD8nOtCDzHLO+d6osMzVty04=",
+    "aarch64-linux": "sha256-HDRrh2edqOlFegoolVAcWjuSifAPO/39/f/Uhe3fmFc=",
+    "armv7l-linux": "sha256-U4fO2/Y2cfR3vVqfGAj+5dEIxpCq5G1Lofjk3P/tjFQ=",
+    "i686-linux": "sha256-k2JnmgCh/CMz9LVtyzZ7trhCQtvMNIALAQ5ErTjbBZM=",
+    "x86_64-linux": "sha256-v4YYvENdRPAkRZ8xx+bFX3SX3MTwXK8BaMWe3R+sx1E="
   }
 }
