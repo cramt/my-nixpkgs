@@ -193,12 +193,19 @@ self: {
             inherit (t.schedule.once) runAt;
           }
           else if t.schedule ? quota
+          then
+            {
+              type = "quota";
+              checkEveryMs = t.schedule.quota.checkMinutes * 60000;
+              inherit (t.schedule.quota) minWeeklySurplus minSessionLeft;
+            }
+            // lib.optionalAttrs (t.schedule.quota.minFreeGiB != null) {inherit (t.schedule.quota) minFreeGiB;}
+          else if t.schedule ? upstream
           then {
-            type = "quota";
-            checkEveryMs = t.schedule.quota.checkMinutes * 60000;
-            inherit (t.schedule.quota) minWeeklySurplus minSessionLeft;
+            type = "upstream";
+            checkEveryMs = t.schedule.upstream.checkMinutes * 60000;
+            inherit (t.schedule.upstream) upstream base;
           }
-          // lib.optionalAttrs (t.schedule.quota.minFreeGiB != null) {inherit (t.schedule.quota) minFreeGiB;}
           # URL token only: callers are on this host and read the URL from
           # webhookUrlFile, which is already the secret.
           else {type = "webhook";};
@@ -879,6 +886,34 @@ in {
                   fork's server (t3code-fork).
                 '';
               };
+              upstream = lib.mkOption {
+                type = lib.types.submodule {
+                  options = {
+                    checkMinutes = lib.mkOption {
+                      type = lib.types.ints.positive;
+                      default = 15;
+                      description = "How often the server fetches and compares.";
+                    };
+                    upstream = lib.mkOption {
+                      type = lib.types.strMatching "[^/]+/.+";
+                      example = "upstream/main";
+                      description = "Remote-tracking ref in the project's checkout watched for new commits.";
+                    };
+                    base = lib.mkOption {
+                      type = lib.types.strMatching "[^/]+/.+";
+                      example = "origin/main";
+                      description = "Remote-tracking ref the new commits must be missing from.";
+                    };
+                  };
+                };
+                description = ''
+                  The fork's upstream-triggered schedule (cramt/t3code FORK.md,
+                  "Upstream-triggered tasks"): run once per new head of `upstream`
+                  that `base` doesn't contain, while the task's project has no live
+                  thread. Both remotes must exist in the project's checkout. Needs
+                  the fork's server (t3code-fork).
+                '';
+              };
             };
             example = {daily.timeOfDay = "07:30";};
           };
@@ -1030,9 +1065,10 @@ in {
         }
         {
           # Upstream's server refuses a schedule kind it doesn't know.
-          assertion = lib.any (t: t.schedule ? quota) (lib.attrValues cfg.scheduledTasks)
+          assertion =
+            lib.any (t: t.schedule ? quota || t.schedule ? upstream) (lib.attrValues cfg.scheduledTasks)
             -> lib.hasInfix "-fork." cfg.package.version;
-          message = "services.t3code.scheduledTasks: schedule.quota needs the fork's server (package = pkgs.t3code-fork).";
+          message = "services.t3code.scheduledTasks: schedule.quota and schedule.upstream need the fork's server (package = pkgs.t3code-fork).";
         }
         {
           assertion = cfg.speech.extraModels != [] -> cfg.speech.model != null;
