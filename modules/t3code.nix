@@ -200,6 +200,7 @@ self: {
               inherit (t.schedule.quota) minWeeklySurplus minSessionLeft;
             }
             // lib.optionalAttrs (t.schedule.quota.minFreeGiB != null) {inherit (t.schedule.quota) minFreeGiB;}
+            // lib.optionalAttrs (t.schedule.quota.cooldownMinutes != null) {cooldownMs = t.schedule.quota.cooldownMinutes * 60000;}
           else if t.schedule ? upstream
           then {
             type = "upstream";
@@ -876,6 +877,11 @@ in {
                       type = lib.types.nullOr lib.types.ints.positive;
                       default = null;
                       description = "Free space needed on the project's checkout, the temp dir and the server's data dir. Unchecked when null.";
+                    };
+                    cooldownMinutes = lib.mkOption {
+                      type = lib.types.nullOr lib.types.ints.positive;
+                      default = null;
+                      description = "Minimum time from one run's start to the next. No cooldown when null.";
                     };
                   };
                 };
