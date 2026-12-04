@@ -41,6 +41,6 @@ buildGoLatestModule (finalAttrs: {
   meta = {
     homepage = "https://registry.terraform.io/providers/fgouteroux/mimir";
     license = lib.licenses.asl20;
-    platforms = lib.platforms.linux;
+    platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };
 })

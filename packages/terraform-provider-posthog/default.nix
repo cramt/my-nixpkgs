@@ -58,6 +58,6 @@ in
     meta = {
       homepage = "https://registry.terraform.io/providers/PostHog/posthog";
       license = lib.licenses.mpl20;
-      platforms = lib.platforms.linux;
+      platforms = lib.platforms.linux ++ lib.platforms.darwin;
     };
   })
