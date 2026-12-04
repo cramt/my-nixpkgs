@@ -202,11 +202,13 @@ self: {
             // lib.optionalAttrs (t.schedule.quota.minFreeGiB != null) {inherit (t.schedule.quota) minFreeGiB;}
             // lib.optionalAttrs (t.schedule.quota.cooldownMinutes != null) {cooldownMs = t.schedule.quota.cooldownMinutes * 60000;}
           else if t.schedule ? upstream
-          then {
-            type = "upstream";
-            checkEveryMs = t.schedule.upstream.checkMinutes * 60000;
-            inherit (t.schedule.upstream) upstream base;
-          }
+          then
+            {
+              type = "upstream";
+              checkEveryMs = t.schedule.upstream.checkMinutes * 60000;
+              inherit (t.schedule.upstream) upstream base;
+            }
+            // lib.optionalAttrs (t.schedule.upstream.cooldownMinutes != null) {cooldownMs = t.schedule.upstream.cooldownMinutes * 60000;}
           # URL token only: callers are on this host and read the URL from
           # webhookUrlFile, which is already the secret.
           else {type = "webhook";};
@@ -909,6 +911,11 @@ in {
                       type = lib.types.strMatching "[^/]+/.+";
                       example = "origin/main";
                       description = "Remote-tracking ref the new commits must be missing from.";
+                    };
+                    cooldownMinutes = lib.mkOption {
+                      type = lib.types.nullOr lib.types.ints.positive;
+                      default = null;
+                      description = "Minimum time from one run's start to the next. No cooldown when null.";
                     };
                   };
                 };
