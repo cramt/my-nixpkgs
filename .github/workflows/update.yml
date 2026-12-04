@@ -125,4 +125,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           ./ci/commit.sh bumps results
-          git push
+          # A run takes ~40 min, and a hand commit to main in that window used
+          # to reject the push and drop every bump (2026-12-04 lost the fork's
+          # cooldownMs server this way). Bumps only touch package files, so
+          # replaying them on the newer main is safe; a real conflict still
+          # fails the run.
+          for _ in 1 2 3 4 5; do
+            git push && exit 0
+            git pull --rebase -q origin main
+          done
+          exit 1
