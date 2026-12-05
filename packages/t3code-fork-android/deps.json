@@ -1518,6 +1518,9 @@
    "module": "sha256-tn/3ofm+lWh9+obWBVFH/B2LvjsdwZBIxDKvyhir/ZU=",
    "pom": "sha256-V9ZE67N9MJrZWddAFX2OhCTic7nGcoQuT0x1jtxtMOc="
   },
+  "androidx/core#core/1.3.0": {
+   "pom": "sha256-PqXWDbE52fvFxfesBtd5+3Xa/nGwkxvJ24YyMSlLwtU="
+  },
   "androidx/core#core/1.5.0-beta03": {
    "module": "sha256-V1ZcY4/7SRVzq8hxNSgSiXVzSdtf7+g/kIG8/dyPD1Y=",
    "pom": "sha256-mO0dQxG4nVxoUxEvDzF5shIaKPRVaUiLQkRblcC5V94="

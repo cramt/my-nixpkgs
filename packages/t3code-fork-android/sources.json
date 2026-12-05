@@ -1,14 +1,14 @@
 {
-  "rev": "52e0b13c07410487c99aebcf27765df8a4ce4c09",
-  "pnpmDepsHash": "sha256-Tqn2EMTlGkxMQCzGIwszX7d4QX0pUA8BcchQ4BHNJs8=",
+  "rev": "9f5434c90bb55f9afb36a0f2eeb44a0c7eaef73f",
+  "pnpmDepsHash": "sha256-XhRlO/BWXrhm64KbafRFGtsTmsGg5XmTUHM1mODclhI=",
   "expoTemplate": {
-    "version": "58.0.36",
-    "hash": "sha256-3hn2d+l/ysfZsfnZRZ/FUzrQUBiC9SdqyhCBTFABkQA="
+    "version": "58.0.37",
+    "hash": "sha256-BVNSEl47VwtIulGRXJ52p5VgHS5u7g7w7zVvVierwHg="
   },
   "gradle": {
     "version": "9.4.1",
     "hash": "sha256-KrKVjyoeURIMMmytbzhRU7sR7pOzwhbF/M6/37t+xss="
   },
-  "nativeSrcHash": "sha256-v8eOCRXbUqT4o9eL89hh0k7+3dgTUdl0dSq2dzMF/So=",
+  "nativeSrcHash": "sha256-9EM5wpblpN/+twhjJ1GcCGdAflfCoVV4eyDm3JpbGLc=",
   "jsResHash": "sha256-8t26RcSM8YMQMsxhKDC3p2hyhvCrdcDON5lFP7pas+k="
 }
