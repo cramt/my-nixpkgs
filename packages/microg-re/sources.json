@@ -1,7 +1,7 @@
 {
   "hashes": {
-    "arm64-v8a": "sha256-XprtQ5dCg0puiNUFVW8PGH88L8whgPZdDnkXC5Fr5u0=",
-    "armeabi-v7a": "sha256-GzJQODgt1DozU/Mmmnc1OM2K7Dw/9rtYq26O5t5oY6k="
+    "arm64-v8a": "sha256-I8bmBr+cVUid5hozWTZBK9EDi9vYwh20iUadngr7Gww=",
+    "armeabi-v7a": "sha256-gsBAcfwE8/SF/ij8j6CdKLnDUeFDPFIzdD/HWQZD/vk="
   },
-  "version": "7.4.0"
+  "version": "7.5.0"
 }
