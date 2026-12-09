@@ -28,6 +28,13 @@ jobs:
           # job on the runner's egress IP; nix-update and flake fetches blow
           # through that.
           extra-conf: access-tokens = github.com=${{ github.token }}
+      # Ubuntu 24.04's AppArmor denies unprivileged user namespaces, so the
+      # bwrap in mitm-cache's updateScript (t3code-fork-android's deps.json)
+      # dies on "setting up uid map: Permission denied" and that package never
+      # bumps here. Our runners are throwaway VMs, so lift it.
+      # https://github.com/actions/runner-images/issues/10443
+      - if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - id: bump
         env:
           GITHUB_TOKEN: ${{ github.token }}

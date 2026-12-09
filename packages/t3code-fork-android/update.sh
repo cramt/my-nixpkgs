@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Follow t3code-fork: when its sources.json names another rev, re-resolve what
-# only the Android build pins. Run after t3code-fork's own updater (CI's sweep
-# goes alphabetically, so it does). No-op while the revs match.
+# only the Android build pins. No-op while the revs match. CI runs each updater
+# on a clean tree, so this catches up the hourly run after a t3code-fork bump
+# lands.
 #
 #  - .expoTemplate: expo-template-bare-minimum at the sdk-<expo major> dist-tag,
 #    what `expo prebuild` would otherwise download, and .gradle, the Gradle
