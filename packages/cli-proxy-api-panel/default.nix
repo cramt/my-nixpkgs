@@ -13,11 +13,11 @@
 # named management.html or a directory containing one.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cli-proxy-api-panel";
-  version = "1.29.5";
+  version = "1.29.6";
 
   src = fetchurl {
     url = "https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/download/v${finalAttrs.version}/management.html";
-    hash = "sha256-0HLI3iItrk49TQRp2R5DLlFXTuKS5uEo3yPxltOdqUo=";
+    hash = "sha256-0/3WL10zw/14/Q1A0UZhZxeJOB5nvkJLtigPaxzJUh8=";
   };
 
   dontUnpack = true;
