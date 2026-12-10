@@ -15,11 +15,11 @@
 # /opt/google/chrome/chrome, which doesn't exist on NixOS.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "chrome-devtools-mcp";
-  version = "1.15.0";
+  version = "1.16.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/chrome-devtools-mcp/-/chrome-devtools-mcp-${finalAttrs.version}.tgz";
-    hash = "sha256-wffSD85ywWJN6wOBw6wagAm/v0pIAHz7HxorACIJ1uk=";
+    hash = "sha256-uDgx43xQTAGx1kygMPBdaihY9vhRiAehNPAXTueRqsU=";
   };
 
   nativeBuildInputs = [makeWrapper];
