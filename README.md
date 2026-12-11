@@ -15,6 +15,7 @@ pushes builds to [cramt.cachix.org](https://cramt.cachix.org).
 | `cockatrice` | Virtual tabletop for card games, tracking stable releases |
 | `colibri` | Streaming inference engine for MoE models (CPU by default, `rocmSupport`/`vulkanSupport` overrides) |
 | `cpa-prometheus` | CLIProxyAPI plugin exporting Prometheus metrics |
+| `fink` | inlang's Fink translation editor, self-hosted: the app for a web server plus its GitHub api as a Node server, taking the token from an auth proxy. `publicUrl` names your instance in push messages. Tracks upstream `main` |
 | `fluxer` | Fluxer chat desktop app, from the upstream AppImage (x86_64) |
 | `microg-re` | Morphe's microG (`app.revanced.android.gms`): Google sign-in for the patched YouTube and Music APKs |
 | `revanced-magisk-module` | j-hc's CI builds: YouTube, Music, Reddit (Morphe), Twitter (Piko), Google Photos (De-Vanced) as APKs and Magisk modules, per app in `passthru.apps` |
