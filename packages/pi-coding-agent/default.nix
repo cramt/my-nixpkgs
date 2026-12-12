@@ -12,18 +12,18 @@
 # on every bump. T3 Code's Pi driver wants 0.84.3 or newer.
 buildNpmPackage (finalAttrs: {
   pname = "pi-coding-agent";
-  version = "1.9.1";
+  version = "1.10.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-${finalAttrs.version}.tgz";
-    hash = "sha256-NfjcybmzPN3jQR+izoBoqZFCF6NEWl+7M9gl5o5POqQ=";
+    hash = "sha256-qLbw4FqjDYagEVH66hpVcbiUeD+0wq78GBAFoRnyp/Q=";
   };
 
   postPatch = ''
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-pnzFiz914LuGXeHJ+LLXdFUTQ6haQkRKeE1gJiT0AP4=";
+  npmDepsHash = "sha256-meeEpMBmbi+p4iGXLadl5zzI6gIdxwhMiOZxHL65GfQ=";
 
   inherit nodejs;
   dontNpmBuild = true;
