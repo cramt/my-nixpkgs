@@ -20,69 +20,69 @@
     "music": {
       "apk": {
         "arm-v7a": {
-          "hash": "sha256-Sffr0seS6mT48BMw8vXECZRtXRaMebtkhJZz/mUV8yw=",
+          "hash": "sha256-utc08Sr7MjPS5p+TwrLC9l7RisLCFvQYh9TG+X6q8Bg=",
           "name": "music-morphe-v9.35.54-arm-v7a.apk"
         },
         "arm64-v8a": {
-          "hash": "sha256-11vS2FQgfURYw+h+RxYBOaiKckcQW7HqSrnOGbEkHow=",
+          "hash": "sha256-zuo5c6lqtE1fPSQDpQvAq/IX+XjR70h+Mv5xCXPhAxA=",
           "name": "music-morphe-v9.35.54-arm64-v8a.apk"
         }
       },
       "brand": "morphe",
       "module": {
         "arm-v7a": {
-          "hash": "sha256-mbqNLE33ZyvKq4Q1tGSnXleDch+pwHdRc4oPJsfbURs=",
+          "hash": "sha256-SrBVK5XpWkk9IDN9dWLyfGkoFbXYR5CZfYE//DlSrw0=",
           "name": "music-morphe-module-v9.35.54-arm-v7a.zip"
         },
         "arm64-v8a": {
-          "hash": "sha256-xJ4rfvmikqI87ehV9WHXIQU4jUeA6dZbTJXEbpelEZA=",
+          "hash": "sha256-51yEC7QlI7MDcfYqojXoZ/28HTKkL38d/txvMtbfU+U=",
           "name": "music-morphe-module-v9.35.54-arm64-v8a.zip"
         }
       },
-      "tag": "20221133",
+      "tag": "20221137",
       "version": "9.35.54"
     },
     "reddit": {
       "apk": {
         "all": {
-          "hash": "sha256-Vb520xmqT75ve2xOqwwVCeJX2zFnI5AuKL7BG52YjDM=",
+          "hash": "sha256-C6YB2wmJvmwAr7RjHuGnW4a1c8swH2kUe67KXt2Iy8I=",
           "name": "reddit-morphe-v2026.40.0-all.apk"
         }
       },
       "brand": "morphe",
       "module": {},
-      "tag": "20221133",
+      "tag": "20221137",
       "version": "2026.40.0"
     },
     "twitter": {
       "apk": {
         "all": {
-          "hash": "sha256-YR//SFL0pJXZskODVPldwc03W5gvCyqpynnFhknvESs=",
+          "hash": "sha256-hSVUgDB7Bm4p7LX/c3d6ss/T2C3tzxRdyYzGCimkXnY=",
           "name": "twitter-piko-v12.50.0-prod.01-all.apk"
         }
       },
       "brand": "piko",
       "module": {},
-      "tag": "20221136",
+      "tag": "20221137",
       "version": "12.50.0-prod.01"
     },
     "youtube": {
       "apk": {
         "all": {
-          "hash": "sha256-l9BY0dl8hQqqSZzITGdiZ1/oIFlWOR+t3cIdfdOSwmY=",
+          "hash": "sha256-u7RC62uBW3ddzdLnKX45Vy8ZgPZtBQgqSST9ZvSW67c=",
           "name": "youtube-morphe-v21.35.448-all.apk"
         }
       },
       "brand": "morphe",
       "module": {
         "all": {
-          "hash": "sha256-jixPPKCc7/xWH/OX7dWXVhMpSUfncPBq6sO4Th0Oyco=",
+          "hash": "sha256-XoemEPmUmobDB+7j+oyBNb4Zs7AZ1ih7TcpZIb4CQS8=",
           "name": "youtube-morphe-module-v21.35.448-all.zip"
         }
       },
-      "tag": "20221133",
+      "tag": "20221137",
       "version": "21.35.448"
     }
   },
-  "version": "20221136"
+  "version": "20221137"
 }
