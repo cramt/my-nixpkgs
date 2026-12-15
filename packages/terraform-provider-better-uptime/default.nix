@@ -9,13 +9,13 @@
 # a package is defined in, and that would be nixpkgs'.
 buildGoLatestModule (finalAttrs: {
   pname = "terraform-provider-better-uptime";
-  version = "0.22.5";
+  version = "0.22.6";
 
   src = fetchFromGitHub {
     owner = "BetterStackHQ";
     repo = "terraform-provider-better-uptime";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-EOxRcq7ridgiJAYN3hOJ7jZ9rI+VuCfVZHBMVjOL8V4=";
+    hash = "sha256-uUUnU1YJMKNoVCfahV1gJk3MS9TXaUo0QLia5DHkd1M=";
   };
 
   vendorHash = "sha256-gtFZibSCELwy7lB3owPnzEwxJxp7qS7snET75qE0Rho=";
