@@ -9,13 +9,13 @@
 # a package is defined in, and that would be nixpkgs'.
 buildGoLatestModule (finalAttrs: {
   pname = "terraform-provider-mimir";
-  version = "1.2.0";
+  version = "1.3.0";
 
   src = fetchFromGitHub {
     owner = "fgouteroux";
     repo = "terraform-provider-mimir";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-qBZ6HuvV4HHuKBQjWy5VIsSB5QWLkY3jxUTgizk9D8c=";
+    hash = "sha256-4lulksxfGh5eKQ5ACWCudYgzpUvku8qv5sTYSc09Jp8=";
   };
 
   vendorHash = "sha256-5f7ynv6HIRQpgIwA0EBx/VPqQIQf/5ljCd3XGxPMpzw=";
