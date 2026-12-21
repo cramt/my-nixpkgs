@@ -1,16 +1,16 @@
 {
-  "version": "0.1.18-nightly.20261221.6559",
-  "hash": "sha256-FO98btz8A8Yp0jR9reG0C63KYqG8LWOaktpYIXEmSMo=",
-  "pnpmDepsHash": "sha256-Rk2CkmQ7Ag9qJlFEPvmNelwH64DXk5xWbPbM69WVTdE=",
+  "version": "0.1.18-nightly.20261221.6587",
+  "hash": "sha256-ppeDOdilzflKpGOdefvmJ1N5hbzK+yE+WygNOr6SDDQ=",
+  "pnpmDepsHash": "sha256-vGCdTb9KKJIQnr/CwqBCp33kcm2qRd7xpSsicSiJnIA=",
   "cargoHash": "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=",
   "spdx": {
     "rev": "c4a7237ec8f4654e867546f9f409749300f1bf4c",
     "hash": "sha256-DnrdJ13M8Vf8Dq8qKlO7Ad5jXa8L9YU9PBlpp7B9BoI="
   },
   "headlessShell": {
-    "version": "158.0.8127.88",
-    "linux64": "63401333cc587645bfaeea7f0c90958b327d249251e23954a47f30112ca23d5b",
-    "linux-arm64": "9f89b7ef6574e4bbf6ddda9f17f1fab5626e93d6f7d852653232d0d3554df975"
+    "version": "159.0.8154.112",
+    "linux64": "698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802",
+    "linux-arm64": "c9133d3f2ab193c266b6b5611e65d30813c8168896e15d00440df4030757bd00"
   },
   "pnpm": {
     "version": "12.26.0",
