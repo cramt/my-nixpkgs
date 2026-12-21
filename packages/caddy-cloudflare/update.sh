@@ -8,7 +8,11 @@ sources=${1:-sources.json}
 dir=$(dirname "$sources")
 
 caddy_version=$(nix eval --raw .#caddy-cloudflare.version)
-plugin=$(curl -fsSL https://api.github.com/repos/caddy-dns/cloudflare/tags | jq -er '.[0].name')
+# Anonymous api.github.com is 60 requests/hour per IP, and a CI runner shares
+# its egress IP with every other job on it, so this 403s without the token.
+auth=()
+[ -z "${GITHUB_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+plugin=$(curl -fsSL "${auth[@]}" https://api.github.com/repos/caddy-dns/cloudflare/tags | jq -er '.[0].name')
 previous=$(cat "$sources")
 
 work=$(mktemp -d)
