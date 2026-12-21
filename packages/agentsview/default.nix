@@ -3,33 +3,28 @@
   stdenv,
   fetchurl,
   autoPatchelfHook,
-  nix-update-script,
 }:
 # Built from the official release tarball rather than from source. As of 0.37.x
 # the source build is impractical to sandbox: the frontend bundles a git-only
 # dependency and uses vite-plus (whose Rust core panics without a CA bundle), and
 # the Go build embeds a LiteLLM pricing snapshot fetched over the network at
 # generate time. The release tarball ships a single Go binary with the frontend
-# and pricing already embedded, so we patchelf that. nix-update follows the
-# GitHub releases and rewrites version + the host-arch hash below.
+# and pricing already embedded, so we patchelf that. update.sh follows the
+# GitHub releases and rewrites sources.json, every arch's hash included.
 let
-  version = "0.46.1";
+  sources = lib.importJSON ./sources.json;
+  inherit (sources) version;
 
   selectSystem = attrs:
     attrs.${stdenv.hostPlatform.system}
       or (throw "agentsview: unsupported system ${stdenv.hostPlatform.system}");
 
+  # update.sh has the same mapping.
   arch = selectSystem {
     x86_64-linux = "amd64";
     aarch64-linux = "arm64";
   };
-  # nix-update updates the entry matching the build host (x86_64 on saturn); the
-  # aarch64 hash only moves when built on arm. Every host that uses agentsview is
-  # x86_64, so arm is effectively spare coverage.
-  hash = selectSystem {
-    x86_64-linux = "sha256-54IgBte6+jrvml5PfXyv/KVgUbsDm4SCIqc2M+1MbJs=";
-    aarch64-linux = "sha256-EvOMxiP0zp0J6FcUSSX4AqwA+SlMoxPwYNY3JhwqAD4=";
-  };
+  hash = selectSystem sources.hashes;
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "agentsview";
@@ -53,8 +48,6 @@ in
       install -Dm755 agentsview $out/bin/agentsview
       runHook postInstall
     '';
-
-    passthru.updateScript = nix-update-script {};
 
     meta = {
       description = "Local-first session intelligence and analytics for coding agents";
