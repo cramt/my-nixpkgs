@@ -1,6 +1,6 @@
 {
   "private": true,
   "dependencies": {
-    "agent-device": "0.21.41"
+    "agent-device": "0.22.0"
   }
 }
