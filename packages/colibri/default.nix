@@ -33,7 +33,15 @@
   # (e.g. "alderlake") to also get the AVX-VNNI VPDPBUSD int8/int4 dot kernels,
   # which the v3 baseline compiles out — worth doing once the target CPU is
   # known, since it only ever runs on hosts we control.
-  march ? "x86-64-v3",
+  #
+  # On aarch64 the Makefile defaults to -mcpu=native (stripped the same way),
+  # and x86-64-v3 is not a value gcc accepts there. armv8-a is the NEON
+  # baseline, upstream's no-ARCH build; an armv* value goes in as -march, so
+  # "armv8.2-a+dotprod+i8mm" here would add the int8 dot kernels.
+  march ?
+    if stdenv.hostPlatform.isx86_64
+    then "x86-64-v3"
+    else "armv8-a",
 }: let
   # The Makefile's Linux HIP contract is a single ROCM_HOME prefix holding
   # bin/hipcc, lib/libamdhip64.so and the hip/ + rocwmma/ headers. nixpkgs
@@ -197,54 +205,59 @@ in
     # launcher can't find (it resolves engines as ../libexec/colibri relative to
     # its own path, so any bin/ wrapping has to preserve that layout).
     doInstallCheck = true;
-    installCheckPhase = ''
-      runHook preInstallCheck
-      $out/bin/coli --help > /dev/null
+    installCheckPhase =
+      ''
+          runHook preInstallCheck
+        $out/bin/coli --help > /dev/null
 
-      # Invoke through a symlink farm that mimics environment.systemPackages:
-      # only /bin linked, no /libexec. Calling $out/bin/coli directly cannot
-      # catch the abspath-vs-realpath bug postPatch fixes, because in-store the
-      # broken lookup happens to land on the right directory anyway. `doctor`
-      # specifically, since it imports a module out of libexec rather than just
-      # exec'ing an engine.
-      mkdir -p "$TMPDIR/farm/bin"
-      ln -s "$out/bin/coli" "$TMPDIR/farm/bin/coli"
-      "$TMPDIR/farm/bin/coli" --help > /dev/null
-      # doctor exits non-zero with no model present, which is fine — we only
-      # care that it got far enough to import. Redirect to a file rather than
-      # piping into grep, same pipefail/SIGPIPE reason as the AVX2 check below.
-      "$TMPDIR/farm/bin/coli" doctor > "$TMPDIR/doctor.log" 2>&1 || true
-      if grep -q "ModuleNotFoundError" "$TMPDIR/doctor.log"; then
-        echo "colibri: launcher cannot resolve libexec when invoked via a symlink" >&2
-        cat "$TMPDIR/doctor.log" >&2
-        exit 1
-      fi
-      rm -rf "$TMPDIR/farm" "$TMPDIR/doctor.log"
-
+        # Invoke through a symlink farm that mimics environment.systemPackages:
+        # only /bin linked, no /libexec. Calling $out/bin/coli directly cannot
+        # catch the abspath-vs-realpath bug postPatch fixes, because in-store the
+        # broken lookup happens to land on the right directory anyway. `doctor`
+        # specifically, since it imports a module out of libexec rather than just
+        # exec'ing an engine.
+        mkdir -p "$TMPDIR/farm/bin"
+        ln -s "$out/bin/coli" "$TMPDIR/farm/bin/coli"
+        "$TMPDIR/farm/bin/coli" --help > /dev/null
+        # doctor exits non-zero with no model present, which is fine — we only
+        # care that it got far enough to import. Redirect to a file rather than
+        # piping into grep, same pipefail/SIGPIPE reason as the AVX2 check below.
+        "$TMPDIR/farm/bin/coli" doctor > "$TMPDIR/doctor.log" 2>&1 || true
+        if grep -q "ModuleNotFoundError" "$TMPDIR/doctor.log"; then
+          echo "colibri: launcher cannot resolve libexec when invoked via a symlink" >&2
+          cat "$TMPDIR/doctor.log" >&2
+          exit 1
+        fi
+        rm -rf "$TMPDIR/farm" "$TMPDIR/doctor.log"
+      ''
       # Assert the vector ISA actually landed. Stripping -march is a *warning*
       # in cc-wrapper, so a baseline-SSE2 build of a matmul engine otherwise
       # succeeds, installs, and just runs several times slower forever. Every
-      # supported `march` value here is v3 or better, so AVX2 encodings must be
-      # present in all three engines.
-      #
-      # Disassemble to a FILE rather than piping into `grep -q`. grep -q exits at
-      # the first match, which SIGPIPEs objdump mid-write, and stdenv/setup.sh
-      # runs with `set -o pipefail` — so the pipeline reports 141 and this
-      # assertion fires on a binary that is completely fine. Whether objdump has
-      # finished writing before grep bails is a race, so it passed locally and
-      # failed in CI on a byte-identical derivation. Against a file there is no
-      # pipe, and a genuinely broken objdump now trips `set -e` instead of
-      # masquerading as a missing-AVX2 result.
-      for engine in colibri deepseek_v4 olmoe; do
-        objdump -d "$out/libexec/colibri/$engine" > disasm-check.txt
-        if ! grep -qE 'vfmadd|ymm' disasm-check.txt; then
-          echo "colibri: $engine has no AVX2 instructions — -march=${march} did not reach the compiler" >&2
-          exit 1
-        fi
-      done
-      rm -f disasm-check.txt
-      runHook postInstallCheck
-    '';
+      # supported x86 `march` value here is v3 or better, so AVX2 encodings must
+      # be present in all three engines. aarch64 has no such cliff: NEON is
+      # baseline there, and the int8 dot kernels are opt-in via march.
+      + lib.optionalString stdenv.hostPlatform.isx86_64 ''
+        #
+        # Disassemble to a FILE rather than piping into `grep -q`. grep -q exits at
+        # the first match, which SIGPIPEs objdump mid-write, and stdenv/setup.sh
+        # runs with `set -o pipefail` — so the pipeline reports 141 and this
+        # assertion fires on a binary that is completely fine. Whether objdump has
+        # finished writing before grep bails is a race, so it passed locally and
+        # failed in CI on a byte-identical derivation. Against a file there is no
+        # pipe, and a genuinely broken objdump now trips `set -e` instead of
+        # masquerading as a missing-AVX2 result.
+        for engine in colibri deepseek_v4 olmoe; do
+          objdump -d "$out/libexec/colibri/$engine" > disasm-check.txt
+          if ! grep -qE 'vfmadd|ymm' disasm-check.txt; then
+            echo "colibri: $engine has no AVX2 instructions — -march=${march} did not reach the compiler" >&2
+            exit 1
+          fi
+        done
+        rm -f disasm-check.txt
+      ''
+      + ''
+        runHook postInstallCheck
+      '';
 
     passthru.updateScript = nix-update-script {};
 
