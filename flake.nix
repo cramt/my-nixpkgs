@@ -2,10 +2,15 @@
   description = "Packages nixpkgs lacks or lags on, kept current by CI";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # Lockfile-to-Nix builders; t3code-fork-android uses its pnpm and android
+  # backends. Still at the pre-rename repo name until GitHub's is changed.
+  inputs.chief-artificer.url = "github:cramt/pnpm2nix";
+  inputs.chief-artificer.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs = {
     self,
     nixpkgs,
+    chief-artificer,
   }: let
     lib = nixpkgs.lib;
     # Linux is home. Darwin is opt-in per package: most of these leave
@@ -34,8 +39,10 @@
           overlays = [self.overlays.default];
         }));
   in {
-    overlays.default = final: _prev:
-      lib.genAttrs names (name: final.callPackage ./packages/${name} {});
+    # chief-artificer's overlay first, so packages can take `chief-artificer`
+    # as an argument and consumers of this overlay get it along with them.
+    overlays.default = lib.composeExtensions chief-artificer.overlays.default (final: _prev:
+      lib.genAttrs names (name: final.callPackage ./packages/${name} {}));
 
     packages = forAllSystems (pkgs: let
       available = lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (lib.genAttrs names (name: pkgs.${name}));
