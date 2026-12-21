@@ -1,0 +1,8 @@
+{
+  "version": "1.1.13",
+  "hash": "sha256-yOL8UHvieNmBn7Dl1iAC7VUCH71/vdjF0R1H8sT/G54=",
+  "go": {
+    "version": "1.27.5",
+    "hash": "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k="
+  }
+}

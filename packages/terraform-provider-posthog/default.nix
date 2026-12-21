@@ -4,34 +4,35 @@
   go_latest,
   fetchurl,
   fetchFromGitHub,
-  nix-update-script,
 }: let
-  # go.mod asks for go >= 1.27.4, newer than nixpkgs' go_latest. The check stops
-  # overriding once nixpkgs catches up; drop it then.
+  # Version, source hash and the go that go.mod asks for, all written by
+  # update.sh. go.mod's go line tends to run ahead of nixpkgs' go_latest; the
+  # override stops once nixpkgs catches up.
+  sources = lib.importJSON ./sources.json;
   go =
-    if lib.versionAtLeast go_latest.version "1.27.4"
+    if lib.versionAtLeast go_latest.version sources.go.version
     then go_latest
     else
       go_latest.overrideAttrs {
-        version = "1.27.4";
+        inherit (sources.go) version;
         src = fetchurl {
-          url = "https://go.dev/dl/go1.27.4.src.tar.gz";
-          hash = "sha256-c8+4VxrsDAEXdofbhxY9Rqog6XeWcncokaoXZU2aYJk=";
+          url = "https://go.dev/dl/go${sources.go.version}.src.tar.gz";
+          inherit (sources.go) hash;
         };
       };
 in
   # The layout nixpkgs' terraform-providers.mkProvider produces, so
-  # opentofu.withPlugins takes it. Not mkProvider itself: nix-update edits the file
-  # a package is defined in, and that would be nixpkgs'.
+  # opentofu.withPlugins takes it. Not mkProvider itself, so the version and go
+  # pin stay in this repo's sources.json.
   (buildGoLatestModule.override {inherit go;}) (finalAttrs: {
     pname = "terraform-provider-posthog";
-    version = "1.1.9";
+    inherit (sources) version;
 
     src = fetchFromGitHub {
       owner = "PostHog";
       repo = "terraform-provider-posthog";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-ASXEx1ptEn4snWbsF0ar8f02dqFesEP+6FKMvvwpMDw=";
+      inherit (sources) hash;
     };
 
     # The repo commits its vendor/ directory.
@@ -50,10 +51,7 @@ in
       rmdir $out/bin
     '';
 
-    passthru = {
-      provider-source-address = "registry.terraform.io/PostHog/posthog";
-      updateScript = nix-update-script {};
-    };
+    passthru.provider-source-address = "registry.terraform.io/PostHog/posthog";
 
     meta = {
       homepage = "https://registry.terraform.io/providers/PostHog/posthog";
