@@ -140,6 +140,11 @@
       url = "https://snapshot.debian.org/archive/debian/20250708T084135Z/pool/main/libt/libtheora/libtheora0_1.1.1+dfsg.1-16.1+deb12u1_arm64.deb";
       hash = "sha256-2dp5aWpqiGpgbsvCWUl5ePTWFty2FUQBGkig4Eht0QU=";
     };
+    # The vendored libavcodec59 wants libx264.so.164; nixpkgs' x264 is at 165.
+    libx264-164 = fetchurl {
+      url = "https://snapshot.debian.org/archive/debian/20230413T031059Z/pool/main/x/x264/libx264-164_0.164.3095+gitbaee400-3_arm64.deb";
+      hash = "sha256-lUdYVmEflxr/4t+szIUlPRxrsvyx1nwxR7MgIc8wS44=";
+    };
     libx265-199 = fetchurl {
       url = "https://snapshot.debian.org/archive/debian/20220919T063113Z/pool/main/x/x265/libx265-199_3.5-2+b1_arm64.deb";
       hash = "sha256-MUK5yfsAUBPO5Xq+5Rq714ygppP8YaolL+/Vvl0HSwM=";
