@@ -26,7 +26,9 @@ runs:
       shell: bash
       run: |
         out=$(nix build --no-link --print-out-paths "github:Mic92/hestia-beta/${{ inputs.rev }}")
-        install -Dm755 "$out/bin/hestia" "$RUNNER_TEMP/hestia/hestia"
+        # Not install -D: macOS' BSD install has no -D.
+        mkdir -p "$RUNNER_TEMP/hestia"
+        install -m755 "$out/bin/hestia" "$RUNNER_TEMP/hestia/hestia"
     - id: out
       shell: bash
       run: echo "path=$RUNNER_TEMP/hestia/hestia" >>"$GITHUB_OUTPUT"
