@@ -1,0 +1,32 @@
+name: hestia binary
+description: >
+  hestia built from a pinned hestia-beta rev, cached per rev and runner arch so
+  only the first leg after a bump compiles it.
+# No hestia-beta release carries the OCI backend yet (newest is v4.0.0-beta.2,
+# the action's own default), so build it. Same rev as nixconf's `hestia` tack
+# pin. Once a release ships OCI, drop this action and pass the action's
+# `version` instead. https://github.com/Mic92/hestia-beta/releases
+inputs:
+  rev:
+    description: Mic92/hestia-beta commit to build
+    default: e5e600c0c4e31f2eeaf3f6851c3b9ac9d774f1e8
+outputs:
+  path:
+    description: Path to the hestia executable
+    value: ${{ steps.out.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/hestia
+        key: hestia-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rev }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        out=$(nix build --no-link --print-out-paths "github:Mic92/hestia-beta/${{ inputs.rev }}")
+        install -Dm755 "$out/bin/hestia" "$RUNNER_TEMP/hestia/hestia"
+    - id: out
+      shell: bash
+      run: echo "path=$RUNNER_TEMP/hestia/hestia" >>"$GITHUB_OUTPUT"

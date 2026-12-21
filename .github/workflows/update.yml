@@ -90,6 +90,9 @@ jobs:
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -99,6 +102,17 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@main
         with:
           extra-conf: access-tokens = github.com=${{ github.token }}
+      # Same cache as build.yml (comments there), so a bump's build lands where
+      # the push build after its commit substitutes it.
+      - id: hestia-bin
+        uses: ./.github/actions/hestia-bin
+      - uses: Mic92/hestia-beta@v4.0.0-beta.3
+        with:
+          binary: ${{ steps.hestia-bin.outputs.path }}
+          oci: ghcr.io/cramt/my-nixpkgs/hestia
+          upstream-cache-filter: true
+          upstream-cache-key-names: cache.nixos.org-1
+          drain-timeout: 3600
       # Pushing here means each commit below lands with its build already cached.
       - uses: cachix/cachix-action@v15
         with:

@@ -13,11 +13,33 @@ jobs:
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      # hestia pushes to ghcr.io/cramt/my-nixpkgs/hestia with the job token.
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
         with:
           extra-conf: access-tokens = github.com=${{ github.token }}
+      - id: hestia-bin
+        uses: ./.github/actions/hestia-bin
+      # Substitutes what earlier runs built and pushes what this leg builds,
+      # closure included, so a rerun only builds what changed. Paths
+      # cache.nixos.org signed stay out. Its own registry, not nixconf's fleet
+      # one: hestia names roots <branch>-<system>, and this repo's main-* would
+      # land on nixconf's. Same `oci` in update.yml and hestia-gc.yml.
+      - uses: Mic92/hestia-beta@v4.0.0-beta.3
+        with:
+          binary: ${{ steps.hestia-bin.outputs.path }}
+          oci: ghcr.io/cramt/my-nixpkgs/hestia
+          upstream-cache-filter: true
+          upstream-cache-key-names: cache.nixos.org-1
+          # t3code-fork-android's closure is GBs on the first push; the 300 s
+          # default drain would give up on it.
+          drain-timeout: 3600
+      # Hosts and phones substitute my-nixpkgs' packages from cramt.cachix.org,
+      # so it keeps getting everything too.
       - uses: cachix/cachix-action@v15
         with:
           name: cramt
