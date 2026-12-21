@@ -1,0 +1,14 @@
+{
+  "version": "0.45.1",
+  "hash": "sha256-pTJC/KyXCep5VybaFNYiotzdEaeqfIJ0nOFlEc5DBSY=",
+  "native": {
+    "x86_64-linux": {
+      "package": "cli-linux-x64-gnu",
+      "hash": "sha256-HvLt2d8cVSLMybLWjONGnheBUgUCXKQZKa7mKRp096Y="
+    },
+    "aarch64-linux": {
+      "package": "cli-linux-arm64-gnu",
+      "hash": "sha256-HTRDWB0sHm2OJYQSNcjDLCLkpr6xS+g98EAPQUjhAKA="
+    }
+  }
+}

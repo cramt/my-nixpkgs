@@ -4,35 +4,32 @@
   fetchurl,
   autoPatchelfHook,
   makeWrapper,
-  nix-update-script,
   ungoogled-chromium,
   # The browser agent-browser drives via CDP. Overridable so a host can swap in
   # google-chrome etc.; defaults to the chromium that's already in our closure.
   chromium ? ungoogled-chromium,
 }:
 # Vercel's agent-browser — a fast native-Rust browser-automation CLI for AI
-# agents (https://github.com/vercel-labs/agent-browser). Ships as an npm tarball
-# with all platform binaries baked into bin/ plus a `skill-data/` tree the CLI
-# serves via `agent-browser skills get <name>`. We pull the tarball, patchelf the
-# glibc binary for our platform, and wire two env vars so it needs no `agent-
-# browser install` step (which would download a Chrome-for-Testing build that
-# won't run on NixOS): the skills dir and the Chromium executable path.
+# agents (https://github.com/vercel-labs/agent-browser). The npm tarball carries
+# the `skill-data/` tree the CLI serves via `agent-browser skills get <name>`;
+# since 0.45 the native binaries moved out of its bin/ into one
+# @agent-browser/<platform> package each. We pull both, patchelf the glibc
+# binary for our platform, and wire two env vars so it needs no `agent-browser
+# install` step (which would download a Chrome-for-Testing build that won't run
+# on NixOS): the skills dir and the Chromium executable path.
 #
-# Bump: set version, then
-#   nix-prefetch-url --type sha256 \
-#     "https://registry.npmjs.org/agent-browser/-/agent-browser-<VERSION>.tgz" \
-#     | xargs nix hash to-sri --type sha256
+# `nix run .#update -- agent-browser` (update.sh) rewrites sources.json.
 let
-  version = "0.42.0";
-  binaryName =
-    {
-      x86_64-linux = "agent-browser-linux-x64";
-      aarch64-linux = "agent-browser-linux-arm64";
-    }
-    .${
-      stdenv.hostPlatform.system
-    }
+  sources = lib.importJSON ./sources.json;
+  inherit (sources) version;
+  native =
+    sources.native.${stdenv.hostPlatform.system}
       or (throw "agent-browser: unsupported system ${stdenv.hostPlatform.system}");
+
+  nativeTarball = fetchurl {
+    url = "https://registry.npmjs.org/@agent-browser/${native.package}/-/${native.package}-${version}.tgz";
+    inherit (native) hash;
+  };
 in
   stdenv.mkDerivation {
     pname = "agent-browser";
@@ -40,7 +37,7 @@ in
 
     src = fetchurl {
       url = "https://registry.npmjs.org/agent-browser/-/agent-browser-${version}.tgz";
-      hash = "sha256-PCVGKWZGuFiinaPAovD4kcMiqzKUHISyUfY8DdgD3Zg=";
+      inherit (sources) hash;
     };
 
     nativeBuildInputs = [autoPatchelfHook makeWrapper];
@@ -56,7 +53,8 @@ in
     installPhase = ''
       runHook preInstall
 
-      install -Dm755 "bin/${binaryName}" "$out/libexec/agent-browser"
+      tar -xzf ${nativeTarball} -C "$TMPDIR" package/bin/agent-browser
+      install -Dm755 "$TMPDIR/package/bin/agent-browser" "$out/libexec/agent-browser"
       mkdir -p "$out/share/agent-browser"
       cp -r skill-data "$out/share/agent-browser-skill-data"
       cp -r skills "$out/share/agent-browser/skills"
@@ -71,15 +69,11 @@ in
     # Expose the ready-to-symlink Claude Code skill dir for consumers.
     passthru.skillsDir = "share/agent-browser/skills";
 
-    # nix-update tracks the latest release tag off the GitHub homepage and
-    # rewrites the versioned npm tarball URL + hash.
-    passthru.updateScript = nix-update-script {};
-
     meta = {
       description = "Vercel agent-browser — fast browser-automation CLI for AI agents";
       homepage = "https://github.com/vercel-labs/agent-browser";
       license = lib.licenses.asl20;
-      platforms = ["x86_64-linux" "aarch64-linux"];
+      platforms = builtins.attrNames sources.native;
       mainProgram = "agent-browser";
     };
   }
