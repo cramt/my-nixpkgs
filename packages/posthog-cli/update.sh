@@ -6,7 +6,10 @@
 set -euo pipefail
 
 sources=${1:-sources.json}
-base=https://github.com/PostHog/posthog/releases/download/posthog-cli
+# Where npm's package downloads from (its artifactDownloadUrls, first entry).
+# Since 0.20.3 (and the 0.18.13/0.19.5 maintenance cuts) GitHub releases stop at
+# 0.20.2, so only this host has the newer builds. Keep in sync with default.nix.
+base=https://releases.posthog.com/posthog-cli
 
 latest=$(curl -fsSL https://registry.npmjs.org/@posthog/cli/latest | jq -er .version)
 current=$(jq -er .version "$sources")

@@ -19,7 +19,8 @@ in
     inherit version;
 
     src = fetchurl {
-      url = "https://github.com/PostHog/posthog/releases/download/posthog-cli/v${version}/${file}";
+      # npm's artifactDownloadUrls lists this first; GitHub releases stop at 0.20.2.
+      url = "https://releases.posthog.com/posthog-cli/v${version}/${file}";
       hash = sources.hashes.${system};
     };
 
