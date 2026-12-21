@@ -22,6 +22,7 @@
   fetchFromGitHub,
   fetchPnpmDeps,
   path,
+  zstd,
   pnpmConfigHook,
   pnpmBuildHook,
   nodejs_26,
@@ -69,7 +70,13 @@
   # a lockfile written by a newer pnpm can fail an older one's frozen install
   # (12.26's catalog overrides read as outdated to nixpkgs' 12.9). nixpkgs'
   # Rust pnpm recipe, at upstream's version.
-  pnpm = callPackage "${path}/pkgs/development/tools/pnpm/generic-rust.nix" sources.pnpm;
+  # zstd: newer nixpkgs' recipe brings pkg-config (for aws-lc and sqlite), and
+  # with it there 12.26's zstd-sys wants the system libzstd instead of building
+  # its bundled one. Harmless where the recipe has no pkg-config. Drop it once
+  # nixpkgs' pnpm_12 reaches 12.26 and lists zstd itself.
+  pnpm = (callPackage "${path}/pkgs/development/tools/pnpm/generic-rust.nix" sources.pnpm).overrideAttrs (old: {
+    buildInputs = (old.buildInputs or []) ++ [zstd];
+  });
   nodejs = nodejs_26;
   electron = electron_44;
 
