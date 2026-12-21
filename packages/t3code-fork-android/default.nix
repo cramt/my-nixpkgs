@@ -37,9 +37,7 @@
   stdenv,
   fetchurl,
   fetchPnpmDeps,
-  pnpm_11,
   pnpmConfigHook,
-  nodejs_24,
   gradle-packages,
   jdk17,
   androidenv,
@@ -50,8 +48,8 @@
   t3code-fork,
 }: let
   sources = lib.importJSON ./sources.json;
-  inherit (t3code-fork) src version;
-  pnpm = pnpm_11;
+  # pnpm and node too: the lockfile is the fork's, so is the pnpm that reads it.
+  inherit (t3code-fork) src version pnpm nodejs;
   # The Gradle the template's wrapper names, not nixpkgs' gradle_9: a newer
   # Gradle embeds a newer Kotlin stdlib, which the React Native and Expo
   # settings plugins (included builds, compiled here with their own Kotlin)
@@ -147,7 +145,7 @@
     inherit pnpmDeps pnpmWorkspaces;
 
     nativeBuildInputs = [
-      nodejs_24
+      nodejs
       pnpm
       pnpmConfigHook
     ];

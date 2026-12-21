@@ -21,10 +21,10 @@
   callPackage,
   fetchFromGitHub,
   fetchPnpmDeps,
-  pnpm_11,
+  path,
   pnpmConfigHook,
   pnpmBuildHook,
-  nodejs_24,
+  nodejs_26,
   node-gyp,
   pkg-config,
   autoPatchelfHook,
@@ -65,7 +65,12 @@
   owner = sources.owner or "pingdotgg";
   repo = sources.repo or "t3code";
   pname = "t3code";
-  pnpm = pnpm_11;
+  # Upstream's own pnpm (package.json's packageManager, followed by update.sh):
+  # a lockfile written by a newer pnpm can fail an older one's frozen install
+  # (12.26's catalog overrides read as outdated to nixpkgs' 12.9). nixpkgs'
+  # Rust pnpm recipe, at upstream's version.
+  pnpm = callPackage "${path}/pkgs/development/tools/pnpm/generic-rust.nix" sources.pnpm;
+  nodejs = nodejs_26;
   electron = electron_44;
 
   src = fetchFromGitHub ({
@@ -221,7 +226,7 @@ in
       installShellFiles
       makeBinaryWrapper
       node-gyp
-      nodejs_24
+      nodejs
       pkg-config
       pnpm
       pnpmBuildHook
@@ -298,7 +303,7 @@ in
         exit 1
       fi
 
-      export npm_config_nodedir=${nodejs_24}
+      export npm_config_nodedir=${nodejs}
       export ELECTRON_SKIP_BINARY_DOWNLOAD=1
       pnpm rebuild --pending "''${pnpmInstallFlags[@]}" \
         --filter '!@t3tools/monorepo'
@@ -323,7 +328,7 @@ in
         "$out/libexec/t3code/apps/server/dist/resource-monitor/${platformKey}/t3-resource-monitor"
 
       mkdir -p "$out/bin"
-      makeWrapper ${lib.getExe nodejs_24} "$out/bin/t3" \
+      makeWrapper ${lib.getExe nodejs} "$out/bin/t3" \
         --add-flags "$out/libexec/t3code/apps/server/dist/bin.mjs"
 
       pnpm --filter @t3tools/desktop deploy --prod --offline "$desktop/libexec/t3code/apps/desktop"
@@ -387,7 +392,7 @@ in
     versionCheckProgramArg = ["--version"];
 
     passthru = {
-      inherit appName headlessShell resourceMonitor spdxLicenses;
+      inherit appName headlessShell resourceMonitor spdxLicenses pnpm nodejs;
       # cramt/t3code's server features (FORK.md there), e.g. services.t3code.tailnet.
       isFork = owner == "cramt";
       deviceTools = callPackage ./device-tools.nix {inherit src deviceToolsDir;};

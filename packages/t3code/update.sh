@@ -100,6 +100,23 @@ for platform in linux64 linux-arm64; do
 done
 echo "  .headlessShell: $(jq -c .headlessShell "$sources")"
 
+# The pnpm that reads the lockfile is upstream's (package.json's
+# packageManager, default.nix says why), so it moves with them. Before
+# pnpmDeps, which it fetches.
+manager=$(curl -fsSL "https://raw.githubusercontent.com/$repo/$ref/package.json" | jq -er .packageManager)
+pnpm_version=${manager#pnpm@}
+pnpm_version=${pnpm_version%%+*}
+if [ "$manager" = "$pnpm_version" ]; then
+  echo "packageManager is $manager, not pnpm" >&2
+  exit 1
+fi
+if [ "$pnpm_version" != "$(jq -r .pnpm.version "$sources")" ]; then
+  set_field .pnpm.version "$pnpm_version"
+  resolve .pnpm.srcHash "$pkg.pnpm.src"
+  resolve .pnpm.cargoHash "$pkg.pnpm.cargoDeps"
+fi
+echo "  .pnpm: $(jq -c .pnpm "$sources")"
+
 resolve .pnpmDepsHash "$pkg.pnpmDeps"
 resolve .cargoHash "$pkg.resourceMonitor.cargoDeps"
 
