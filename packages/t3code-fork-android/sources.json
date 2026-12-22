@@ -6,5 +6,7 @@
   },
   "gradle": {
     "version": "9.4.1"
-  }
+  },
+  "jsResHash": "sha256-9BdnjzAwElIrhcFxEzVjEienNgK6B7vFL0UXW6DtgQo=",
+  "lockedNativeSrc": "fybd8js3b46yvw0sixa0y9hjkvy1sd2s-t3code-fork-android-native-src"
 }
