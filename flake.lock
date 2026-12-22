@@ -8,16 +8,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797879874,
-        "narHash": "sha256-j6FttvONZqJtld75/fCxo++Jnj7Axa6AVAHDPXe9GIg=",
+        "lastModified": 1797927195,
+        "narHash": "sha256-dyZzzdkcdvf6ZLo47IJftoYz3OYX4q1/5EnctVrjCFo=",
         "owner": "cramt",
-        "repo": "pnpm2nix",
-        "rev": "b3195dfe637098e5ac3e3639a97443ad93cd2c9f",
+        "repo": "chief-artificer",
+        "rev": "6b64767938107989df59f1eb09a77034f1d00373",
         "type": "github"
       },
       "original": {
         "owner": "cramt",
-        "repo": "pnpm2nix",
+        "repo": "chief-artificer",
         "type": "github"
       }
     },

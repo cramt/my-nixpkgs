@@ -4,9 +4,5 @@
     "version": "58.0.40",
     "hash": "sha256-rm7oGd1tWQFv83ZosvOTYDaRlZtQYxhOdqgog6hODVY="
   },
-  "gradle": {
-    "version": "9.4.1"
-  },
-  "jsResHash": "sha256-9BdnjzAwElIrhcFxEzVjEienNgK6B7vFL0UXW6DtgQo=",
-  "lockedNativeSrc": "fybd8js3b46yvw0sixa0y9hjkvy1sd2s-t3code-fork-android-native-src"
+  "bundleResHash": "sha256-bSytZO3bBNlMkzgFlxq9dPUV0spYKSimska7m42G0Fw="
 }

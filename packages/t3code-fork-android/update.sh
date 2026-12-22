@@ -5,22 +5,19 @@
 # lands.
 #
 #  - .expoTemplate: expo-template-bare-minimum at the sdk-<expo major> dist-tag,
-#    what `expo prebuild` would otherwise download, and .gradle, the Gradle
-#    its wrapper names.
-#  - .jsResHash: the fixed-output hash of the JS bundle's images, by building
-#    with a fake hash (a Metro run, minutes).
-#  - verification-metadata.xml and .lockedNativeSrc: Gradle's own lockfile,
-#    and the nativeSrc it was recorded at. passthru.lock runs the native build
-#    online and has Gradle write it (half an hour on a warm machine), so only
-#    when nativeSrc moved: a TypeScript-only bump keeps the old one.
-#    node_modules need nothing here: the pnpm backend reads the fork's
-#    pnpm-lock.yaml directly.
+#    what `expo prebuild` would otherwise download.
+#  - .bundleResHash: the fixed-output hash of the JS bundle's images
+#    (passthru.bundleResHash builds the bundle, a Metro run, and prints it).
+#  - verification-metadata.xml: Gradle's own lockfile. passthru.lock runs the
+#    native build online and has Gradle write it (half an hour on a warm
+#    machine), and does nothing when the native source is still the one the
+#    lockfile records: a TypeScript-only bump keeps it. node_modules need
+#    nothing here: the pnpm backend reads the fork's pnpm-lock.yaml directly.
 set -euo pipefail
 
 sources=${1:-sources.json}
 dir=$(dirname "$sources")
 fork=$dir/../t3code-fork/sources.json
-fake=sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 
 rev=$(jq -er .rev "$fork")
 repo=$(jq -r '"\(.owner)/\(.repo)"' "$fork")
@@ -46,32 +43,12 @@ if [ "$template" != "$(jq -r .expoTemplate.version "$sources")" ]; then
   url=https://registry.npmjs.org/expo-template-bare-minimum/-/expo-template-bare-minimum-$template.tgz
   set_field .expoTemplate.version "$template"
   set_field .expoTemplate.hash "$(nix store prefetch-file --json "$url" | jq -er .hash)"
-
-  # The Gradle the template's wrapper names (default.nix says why that one).
-  # chief-artificer's gradle backend carries every release's hash itself.
-  gradle=$(curl -fsSL "$url" | tar -xzO package/android/gradle/wrapper/gradle-wrapper.properties |
-    sed -n 's|^distributionUrl=.*/gradle-\(.*\)-bin\.zip$|\1|p')
-  set_field .gradle.version "$gradle"
 fi
 echo "  .expoTemplate: $(jq -c .expoTemplate "$sources")"
-echo "  .gradle: $(jq -c .gradle "$sources")"
 
-fake=sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-set_field .jsResHash "$fake"
-got=$(nix build --no-link .#t3code-fork-android.jsRes 2>&1 | grep -oP 'got:\s+\Ksha256-\S+' || true)
-if [ -z "$got" ]; then
-  echo "could not resolve .jsResHash" >&2
-  exit 1
-fi
-set_field .jsResHash "$got"
-echo "  .jsResHash: $got"
+hash=$(cat "$(nix build --no-link --print-out-paths .#t3code-fork-android.bundleResHash)")
+set_field .bundleResHash "$hash"
+echo "  .bundleResHash: $hash"
 
-nativeSrc=$(basename "$(nix eval --raw .#t3code-fork-android.nativeSrc)")
-if [ "$nativeSrc" = "$(jq -r '.lockedNativeSrc // ""' "$sources")" ]; then
-  echo "  verification-metadata.xml: nativeSrc unchanged ($nativeSrc), keeping it"
-  exit 0
-fi
-echo "  verification-metadata.xml: nativeSrc moved, recording the Gradle build"
 "$(nix build --no-link --print-out-paths .#t3code-fork-android.lock)/bin/t3code-fork-android-lock" \
   "$dir/verification-metadata.xml"
-set_field .lockedNativeSrc "$nativeSrc"

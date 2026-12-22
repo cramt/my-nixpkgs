@@ -2,9 +2,9 @@
   description = "Packages nixpkgs lacks or lags on, kept current by CI";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  # Lockfile-to-Nix builders; t3code-fork-android uses its pnpm and android
-  # backends. Still at the pre-rename repo name until GitHub's is changed.
-  inputs.chief-artificer.url = "github:cramt/pnpm2nix";
+  # Lockfile-to-Nix builders; t3code-fork-android uses its react-native
+  # backend.
+  inputs.chief-artificer.url = "github:cramt/chief-artificer";
   inputs.chief-artificer.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs = {
