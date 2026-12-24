@@ -196,6 +196,7 @@ Every hour `update.yml` runs each updater on its own, keeping one patch per
 package that moved. Updaters run on Linux, except for darwin-only packages,
 which bump on macOS. Each patch is then built on x86_64-linux, aarch64-linux
 and aarch64-darwin against an otherwise clean tree. A bump is committed
-(one commit per package) only if it built on at least one of them and failed
-on neither. The rest wait for a later run, so one broken upstream release
+(one commit per package) only if it built on every system the package exists
+on, so a macOS runner that never shows up holds back the darwin packages and
+nothing else. The rest wait for a later run, so one broken upstream release
 doesn't block the others.
