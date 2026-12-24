@@ -57,13 +57,13 @@
     "twitter": {
       "apk": {
         "all": {
-          "hash": "sha256-YAyaEkyS3obhoI7IUEVc+R3Jbgn8Y4ulZXl1zhBrluk=",
+          "hash": "sha256-aPFH+4eHe+urh37hdqiMXoWR+w3lf67YBv9QI6DVt8U=",
           "name": "twitter-piko-v12.53.0-prod.01-all.apk"
         }
       },
       "brand": "piko",
       "module": {},
-      "tag": "20221139",
+      "tag": "20221140",
       "version": "12.53.0-prod.01"
     },
     "youtube": {
@@ -84,5 +84,5 @@
       "version": "21.35.448"
     }
   },
-  "version": "20221139"
+  "version": "20221140"
 }
