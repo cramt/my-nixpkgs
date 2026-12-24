@@ -150,7 +150,12 @@ in
       })
     ];
 
-    passthru.updateScript = nix-update-script {};
+    # frontend is exposed so nix-update can reach its npmDepsHash; left to
+    # itself it only refreshes this derivation's src and cargoHash.
+    passthru = {
+      inherit frontend;
+      updateScript = nix-update-script {extraArgs = ["--subpackage" "frontend"];};
+    };
 
     meta = {
       description = "Native MTG Arena match tracker, live HUD and deck analysis with local-only storage";
