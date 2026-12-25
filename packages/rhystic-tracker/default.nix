@@ -32,7 +32,7 @@
   libayatana-appindicator,
   xdotool,
 }: let
-  version = "1.10.0";
+  version = "1.10.1";
 
   unityPython = python3.withPackages (_: [
     (callPackage ./python {}).unitypy
@@ -42,7 +42,7 @@
     owner = "Balthazzahr";
     repo = "Rhystic-Tracker";
     tag = "v${version}";
-    hash = "sha256-rxmB77P/LUX5L1ZufdjeYQdQWMuCqHXp4zxJd6r5kKk=";
+    hash = "sha256-KSgXx43EwiR0g1NkqaWVTrlS0RgbMi7oFqHGTqjKdu8=";
   };
 
   frontend = buildNpmPackage {
@@ -62,7 +62,7 @@ in
 
     cargoRoot = "src-tauri";
     buildAndTestSubdir = "src-tauri";
-    cargoHash = "sha256-9IUG/PDeLCckdZiFLxGTGeOCrY86BjXpgiceqUyyNwk=";
+    cargoHash = "sha256-Hf5TJAxZAPAz9tCEsOMmvmf238rYQHgytAq+hg0B0r4=";
 
     # production-env is the feature upstream's release workflow builds with: it
     # selects the real DB instead of the dev one. custom-protocol is what
