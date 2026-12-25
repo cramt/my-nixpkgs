@@ -103,6 +103,14 @@ in
                        'sqlx::sqlite::SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:")'
     '';
 
+    # sqlx 0.7's sqlite feature turns on libsqlite3-sys's `bundled`, so cargo
+    # compiles SQLite 3.44 from source: 122 s on Callisto, all of it on the
+    # build's critical path. This env var makes libsqlite3-sys's build.rs take
+    # its pkg-config branch whatever the features say, linking nixpkgs' sqlite
+    # instead. That sqlite is built with SQLITE_ENABLE_UNLOCK_NOTIFY, the one
+    # extra that sqlx asks of it.
+    env.LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
+
     nativeBuildInputs = [
       pkg-config
       wrapGAppsHook3
@@ -115,8 +123,6 @@ in
       libsoup_3
       glib-networking
       openssl
-      # sqlx's libsqlite3-sys links the system sqlite (no `bundled` feature).
-      # It used to arrive transitively and stopped with the 2026-11 nixpkgs.
       sqlite
       libayatana-appindicator
       xdotool
