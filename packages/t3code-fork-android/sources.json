@@ -1,8 +1,8 @@
 {
-  "rev": "a7898895844e52625a4e44f5be730a8e669fd88c",
+  "rev": "c4b0db686de9b60a427bbca3605be81e452562ce",
   "expoTemplate": {
     "version": "58.0.41",
     "hash": "sha256-C3/fBDYL2DCM6MUkfgLFKzzzTR3TNmJipqG+SSCoQhc="
   },
-  "bundleResHash": "sha256-e9mn9CCWRtjOJ2RbkIfcUR/Ezw4UbGSouCFbPp/DK3c="
+  "bundleResHash": "sha256-tTEpbI9djg2lkMsFLDr6gLXGBdD5ZgYkeHDDZsjFaAA="
 }
