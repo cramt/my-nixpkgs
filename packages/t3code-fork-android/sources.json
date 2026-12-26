@@ -1,8 +1,8 @@
 {
-  "rev": "5a032ff71370b363461fd4faea1bf76b74bfeb8b",
+  "rev": "a7898895844e52625a4e44f5be730a8e669fd88c",
   "expoTemplate": {
-    "version": "58.0.40",
-    "hash": "sha256-rm7oGd1tWQFv83ZosvOTYDaRlZtQYxhOdqgog6hODVY="
+    "version": "58.0.41",
+    "hash": "sha256-C3/fBDYL2DCM6MUkfgLFKzzzTR3TNmJipqG+SSCoQhc="
   },
-  "bundleResHash": "sha256-bSytZO3bBNlMkzgFlxq9dPUV0spYKSimska7m42G0Fw="
+  "bundleResHash": "sha256-e9mn9CCWRtjOJ2RbkIfcUR/Ezw4UbGSouCFbPp/DK3c="
 }
