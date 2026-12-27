@@ -2,9 +2,9 @@
   "owner": "cramt",
   "repo": "t3code",
   "branch": "main",
-  "rev": "c4b0db686de9b60a427bbca3605be81e452562ce",
-  "version": "0.1.17-fork.c4b0db686d",
-  "hash": "sha256-ODEV/f3QcO35Kjf1VXuTsayhDim9gzyAptBryv7Om9M=",
+  "rev": "cd04a305449b9e3a16e3ee48a671197bbaeaf14a",
+  "version": "0.1.18-fork.cd04a30544",
+  "hash": "sha256-HykdNazGmVe2bzvGGGGE187f7o3Uzwm6pzoMgg6mlks=",
   "pnpmDepsHash": "sha256-/oqwhr8w63TnI9BLjlqciOVS65rctqYEwFdzt4gqI84=",
   "cargoHash": "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=",
   "spdx": {
