@@ -1,11 +1,11 @@
 {
-  "version": "1.20.0",
+  "version": "1.22.0",
   "files": {
     "x86_64-linux": "nit-linux-x64.tar.gz",
     "aarch64-linux": "nit-linux-arm64.tar.gz"
   },
   "hashes": {
-    "x86_64-linux": "sha256-a6gVLaFAxsyLRVhRxnL4H5iiTj1MOyx2izhqeXXjEbs=",
-    "aarch64-linux": "sha256-KeZ+4wYBIJ7wv1VUMHh4lbm8FUIiPTbVMkTTplS84aw="
+    "x86_64-linux": "sha256-W+XLvl9DHNPvYcouuDiu3lai/DVSpe45Kj3GjoPRjOA=",
+    "aarch64-linux": "sha256-0hNihpzCqPbAWfGHsgsgC7sraVWkJT8pEdqGPQeyID0="
   }
 }
