@@ -1,0 +1,355 @@
+diff --git a/tests/test_moe.cpp b/tests/test_moe.cpp
+index 66f37c3..9c6131a 100644
+--- a/tests/test_moe.cpp
++++ b/tests/test_moe.cpp
+@@ -28,6 +28,7 @@
+ #include "locus/pipeline/expert_server.hpp"
+ #include "locus/pipeline/message.hpp"
+ #include "gguf_builder.hpp"
++#include "server_remote_experts.hpp"
+ 
+ using locus::model::TransformerModel;
+ 
+@@ -2224,3 +2225,77 @@ TEST_CASE("vulkan host-routed experts are timed as CPU runs",
+     }
+     ExpertCalls::reset();
+ }
++
++TEST_CASE("locus-server's lock keeps concurrent forwards on one expert "
++          "client one process's bits",
++          "[moe][pipeline]") {
++    // locus-server runs the model on HTTP workers as well as the engine
++    // (embeddings, vision, several --engines), all on one ExpertClient:
++    // one socket per host, whose calls must not interleave. Two threads
++    // forward at once, prefill and per token, through the lock.
++    const auto img = qwen_image(+8.0f, /*zero_shared=*/false);
++    const std::vector<locus::tok::TokenId> toks = {3, 7, 1, 5, 2};
++    const auto want = run(img, toks);
++
++    auto g_srv = locus::gguf::GgufFile::parse(img);
++    auto server_model = TransformerModel::load(g_srv);
++    int sv[2];
++    REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, sv) == 0);
++    std::thread server([&] {
++        locus::pipeline::serve_expert_calls(server_model, sv[1], 2, 4);
++        ::close(sv[1]);
++    });
++    {
++        auto g0 = locus::gguf::GgufFile::parse(img);
++        auto m0 = TransformerModel::load(g0);
++        locus::pipeline::ExpertClient client({{2, 4, sv[0], true}},
++                                             m0.hparams().n_embd);
++        locus_tools::SerializedRemoteExperts locked(client);
++
++        const auto worker = [&](bool batched, int rounds,
++                                std::vector<std::vector<float>>& out) {
++            auto g = locus::gguf::GgufFile::parse(img);
++            auto model = TransformerModel::load(g);
++            model.set_remote_experts(&locked);
++            auto cache = model.make_cache();
++            auto ws = model.make_workspace();
++            for (int r = 0; r < rounds; ++r) {
++                locus::kv::PagedKvCache::Seq seq;
++                std::vector<float> got(model.hparams().n_vocab);
++                if (batched) {
++                    if (!cache.ensure_capacity(
++                            seq, static_cast<std::uint32_t>(toks.size()))) {
++                        throw std::runtime_error("no cache room");
++                    }
++                    model.forward_batch(toks, cache, seq, ws, got);
++                } else {
++                    for (auto t : toks) {
++                        if (!cache.ensure_capacity(seq, 1)) {
++                            throw std::runtime_error("no cache room");
++                        }
++                        model.forward(t, cache, seq, ws, got);
++                    }
++                }
++                cache.release(seq);
++                out.push_back(std::move(got));
++            }
++        };
++        std::vector<std::vector<float>> a, b;
++        std::thread ta([&] { worker(true, 20, a); });
++        std::thread tb([&] { worker(false, 20, b); });
++        ta.join();
++        tb.join();
++        REQUIRE(client.calls() > 0);
++        REQUIRE(a.size() == 20);
++        REQUIRE(b.size() == 20);
++        for (const auto* outs : {&a, &b}) {
++            for (const auto& got : *outs) {
++                REQUIRE(got.size() == want.size());
++                REQUIRE(std::memcmp(got.data(), want.data(),
++                                    got.size() * sizeof(float)) == 0);
++            }
++        }
++    }
++    ::close(sv[0]);  // the server sees EOF and returns
++    server.join();
++}
+diff --git a/tools/backend_cli.hpp b/tools/backend_cli.hpp
+index 7472fe0..0cd997b 100644
+--- a/tools/backend_cli.hpp
++++ b/tools/backend_cli.hpp
+@@ -376,18 +376,20 @@ inline constexpr const char* kCommonHelp =
+     "  --no-prompt-cache  turn the RAM prompt-prefix cache off\n"
+     "  --batch-decode   enable R10 cross-sequence batched decode\n"
+     "  --no-batch-prefill  force per-token prompt ingestion\n"
+-    "  --remote-experts H:P=LO:HI  locus-run: MoE experts LO..HI-1 of\n"
+-    "                   every layer run on the locus-experts at H:P\n"
+-    "                   (expert parallelism; repeatable). Decode and\n"
+-    "                   a batched prefill both send their picks there\n"
+-    "                   (prefill as batched calls). A lost host ends\n"
+-    "                   the run (exit 1); locus-experts drops a\n"
+-    "                   connection idle past its --idle-timeout, so a\n"
+-    "                   long prefill here wants --idle-timeout 0 there\n"
+-    "  --remote-experts-key-file P  locus-run: prove to each expert\n"
+-    "                   host that this run holds the key in P (the\n"
+-    "                   hosts' locus-experts --key-file). Make one:\n"
+-    "                     umask 077; head -c 32 /dev/urandom > ep.key\n"
++    "  --remote-experts H:P=LO:HI  locus-run, locus-server: MoE\n"
++    "                   experts LO..HI-1 of every layer run on the\n"
++    "                   locus-experts at H:P (expert parallelism;\n"
++    "                   repeatable). Decode and a batched prefill both\n"
++    "                   send their picks there (prefill as batched\n"
++    "                   calls). A lost host ends the run (exit 1), and\n"
++    "                   fails the server's requests; locus-experts\n"
++    "                   drops a connection idle past its --idle-timeout,\n"
++    "                   so a long prefill or a server wants\n"
++    "                   --idle-timeout 0 there\n"
++    "  --remote-experts-key-file P  locus-run, locus-server: prove\n"
++    "                   to each expert host that this run holds the key\n"
++    "                   in P (the hosts' locus-experts --key-file). Make\n"
++    "                   one: umask 077; head -c 32 /dev/urandom > ep.key\n"
+     "  --timing         locus-run: print prefill and decode\n"
+     "                   tok/s to stderr\n"
+     "  --warmup         locus-run: run the prompt reversed as a\n"
+diff --git a/tools/server_main.cpp b/tools/server_main.cpp
+index 546d120..3d6e6b2 100644
+--- a/tools/server_main.cpp
++++ b/tools/server_main.cpp
+@@ -27,6 +27,7 @@
+ #include "locus/sys/meminfo.hpp"
+ #include "locus/tok/tokenizer.hpp"
+ #include "router_cli.hpp"
++#include "server_remote_experts.hpp"
+ 
+ /**
+  * OpenAI-compatible inference server (M4):
+@@ -272,6 +273,13 @@ OpenAI + Anthropic compatible inference server (default port 8080):
+         locus::backend::vulkan_set_prefill_f16(args.prefill_f16);
+         auto tok_ptr = locus::tok::tokenizer_from_gguf(g);
+         auto& tok = *tok_ptr;
++        // Declared before the server, so it outlives every forward.
++        locus_tools::ServerRemoteExperts remote_experts;
++        if (const int rc = locus_tools::attach_remote_experts(
++                args, argv[0], model, remote_experts);
++            rc != 0) {
++            return rc;
++        }
+ 
+         locus::server::OpenAiServer::Options opt;
+         // Advertise the basename, not the absolute path: /v1/models
+diff --git a/tools/server_remote_experts.hpp b/tools/server_remote_experts.hpp
+new file mode 100644
+index 0000000..51e137e
+--- /dev/null
++++ b/tools/server_remote_experts.hpp
+@@ -0,0 +1,196 @@
++#pragma once
++
++// --remote-experts for locus-server: locus-run's expert-parallel setup
++// (parse, connect, key handshake, batched-call probe), plus a lock that
++// locus-run never needed. The server runs the model on more threads
++// than the engine's (embeddings, vision and audio forwards on HTTP
++// workers, several --engines), and an ExpertClient is one set of
++// sockets whose calls must not interleave.
++
++#include <unistd.h>
++
++#include <atomic>
++#include <cstdio>
++#include <memory>
++#include <mutex>
++#include <string>
++#include <thread>
++#include <vector>
++
++#include "backend_cli.hpp"
++#include "locus/model/transformer.hpp"
++#include "locus/pipeline/expert_client.hpp"
++#include "locus/pipeline/handshake.hpp"
++#include "locus/pipeline/net.hpp"
++
++namespace locus_tools {
++
++/**
++ * One forward at a time on the wrapped client. A thread takes the lock
++ * at its first start and gives it back when its last started call is
++ * finished, so the local experts it computes in between still overlap
++ * the remote ones.
++ */
++class SerializedRemoteExperts : public locus::model::RemoteExperts {
++  public:
++    explicit SerializedRemoteExperts(locus::model::RemoteExperts& inner)
++        : inner_(inner) {}
++
++    bool remote(std::uint32_t layer, std::uint32_t e) const override {
++        return inner_.remote(layer, e);  // a range check, no I/O
++    }
++    void start(std::uint32_t layer, std::uint32_t e,
++               std::span<const float> xb) override {
++        acquire();
++        inner_.start(layer, e, xb);
++    }
++    void finish(std::span<float> d) override {
++        Release r(*this);
++        inner_.finish(d);
++    }
++    void start_batch(std::uint32_t layer,
++                     std::span<const std::uint32_t> experts,
++                     std::span<const float> xs) override {
++        acquire();
++        inner_.start_batch(layer, experts, xs);
++    }
++    void finish_batch(std::span<float> ds, std::uint32_t n) override {
++        Release r(*this);
++        inner_.finish_batch(ds, n);
++    }
++
++  private:
++    void acquire() {
++        if (owner_.load() != std::this_thread::get_id()) {
++            mu_.lock();
++            owner_.store(std::this_thread::get_id());
++        }
++        ++open_;
++    }
++    // Releases on a throw too: the client is out of step then and every
++    // later call fails, which beats every later forward hanging here.
++    struct Release {
++        SerializedRemoteExperts& s;
++        ~Release() {
++            if (--s.open_ == 0) {
++                s.owner_.store(std::thread::id{});
++                s.mu_.unlock();
++            }
++        }
++    };
++
++    locus::model::RemoteExperts& inner_;
++    std::mutex mu_;
++    std::atomic<std::thread::id> owner_{};
++    std::size_t open_ = 0;  // only the owner touches it
++};
++
++/** The connected expert hosts; must outlive every forward. */
++struct ServerRemoteExperts {
++    std::unique_ptr<locus::pipeline::ExpertClient> client;
++    std::unique_ptr<SerializedRemoteExperts> serialized;
++};
++
++/**
++ * Connects --remote-experts and attaches them to `model`.
++ *
++ * @returns 0, or the exit code after printing why (2 for bad flags,
++ *     1 for an unreachable host).
++ */
++inline int attach_remote_experts(const BackendArgs& args, const char* argv0,
++                                 locus::model::TransformerModel& model,
++                                 ServerRemoteExperts& out) {
++    if (args.remote_experts.empty()) {
++        if (!args.remote_experts_key_file.empty()) {
++            std::fprintf(stderr,
++                         "%s: --remote-experts-key-file needs "
++                         "--remote-experts\n",
++                         argv0);
++            return 2;
++        }
++        return 0;
++    }
++    const auto& hp = model.hparams();
++    std::vector<RemoteExpertsSpec> remote;
++    for (const std::string& s : args.remote_experts) {
++        RemoteExpertsSpec r;
++        if (!parse_remote_experts(s, r)) {
++            std::fprintf(stderr,
++                         "%s: bad --remote-experts '%s' (want "
++                         "HOST:PORT=LO:HI)\n",
++                         argv0, s.c_str());
++            return 2;
++        }
++        if (r.hi > hp.n_expert) {
++            std::fprintf(stderr,
++                         "%s: --remote-experts %u:%u, but the model has %u "
++                         "experts\n",
++                         argv0, r.lo, r.hi, hp.n_expert);
++            return 2;
++        }
++        for (const auto& o : remote) {
++            if (r.lo < o.hi && o.lo < r.hi) {
++                std::fprintf(stderr,
++                             "%s: --remote-experts ranges %u:%u and %u:%u "
++                             "overlap\n",
++                             argv0, o.lo, o.hi, r.lo, r.hi);
++                return 2;
++            }
++        }
++        remote.push_back(std::move(r));
++    }
++    std::string key;
++    if (!args.remote_experts_key_file.empty()) {
++        try {
++            key = locus::pipeline::read_key_file(args.remote_experts_key_file);
++        } catch (const std::exception& e) {
++            std::fprintf(stderr, "%s: bad --remote-experts-key-file: %s\n",
++                         argv0, e.what());
++            return 2;
++        }
++    }
++    std::vector<locus::pipeline::ExpertClient::Host> hosts;
++    for (const auto& r : remote) {
++        const auto open = [&]() -> int {
++            const int fd = locus::pipeline::connect_to(r.host, r.port, 5000);
++            if (fd < 0) {
++                std::fprintf(stderr, "%s: cannot reach %s:%d\n", argv0,
++                             r.host.c_str(), r.port);
++                return -1;
++            }
++            if (!key.empty() &&
++                !locus::pipeline::handshake_connect(
++                    fd, key, locus::pipeline::kHandshakeTimeoutMs)) {
++                std::fprintf(stderr,
++                             "%s: %s:%d failed the key handshake (does it "
++                             "run with the same --key-file?)\n",
++                             argv0, r.host.c_str(), r.port);
++                ::close(fd);
++                return -1;
++            }
++            return fd;
++        };
++        int fd = open();
++        if (fd < 0) {
++            return 1;
++        }
++        const bool batched = locus::pipeline::probe_batch_calls(fd);
++        if (!batched) {
++            ::close(fd);
++            if ((fd = open()) < 0) {
++                return 1;
++            }
++        }
++        hosts.push_back({r.lo, r.hi, fd, batched});
++        std::fprintf(stderr, "remote experts [%u,%u) on %s:%d%s\n", r.lo,
++                     r.hi, r.host.c_str(), r.port,
++                     batched ? "" : " (single calls: an older host)");
++    }
++    out.client = std::make_unique<locus::pipeline::ExpertClient>(
++        std::move(hosts), hp.n_embd);
++    out.serialized = std::make_unique<SerializedRemoteExperts>(*out.client);
++    model.set_remote_experts(out.serialized.get());
++    return 0;
++}
++
++}  // namespace locus_tools

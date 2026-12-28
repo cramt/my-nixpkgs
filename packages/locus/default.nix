@@ -26,6 +26,14 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-/fIvCQLKF4KhDiybWC+zVrZ4V5TlTNflLLR0yH2YFa0=";
   };
 
+  # Upstream only wires --remote-experts into locus-run, a one-shot CLI, so
+  # an expert-parallel model can't be served over the API. This adds it to
+  # locus-server, behind a lock, since the server also runs forwards on its
+  # HTTP workers and an ExpertClient's sockets can't take interleaved calls.
+  # Not sent upstream: the repo only takes issues and PRs from collaborators.
+  # Drop it once locus-server takes --remote-experts on its own.
+  patches = [./server-remote-experts.patch];
+
   # test_video.cpp runs /usr/bin/true, which the build sandbox doesn't have.
   postPatch = ''
     substituteInPlace tests/test_video.cpp \
