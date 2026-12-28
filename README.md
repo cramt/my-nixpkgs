@@ -19,6 +19,7 @@ built; `hestia-gc.yml` collects it daily.
 | `colibri` | Streaming inference engine for MoE models (CPU by default, `rocmSupport`/`vulkanSupport` overrides) |
 | `cpa-prometheus` | CLIProxyAPI plugin exporting Prometheus metrics |
 | `fink` | inlang's Fink translation editor, self-hosted: the app for a web server plus its GitHub api as a Node server, taking the token from an auth proxy. `publicUrl` names your instance in push messages. Tracks upstream `main` |
+| `locus` | garana's C++ LLM inference server: GGUF on CPU or Vulkan, with cross-host pipeline and expert parallelism (`locus-experts` serves a MoE's experts to a `locus-run --remote-experts` host). Tracks upstream `main` |
 | `fluxer` | Fluxer chat desktop app, from the upstream AppImage (x86_64) |
 | `microg-re` | Morphe's microG (`app.revanced.android.gms`): Google sign-in for the patched YouTube and Music APKs |
 | `revanced-magisk-module` | j-hc's CI builds: YouTube, Music, Reddit (Morphe), Twitter (Piko), Google Photos (De-Vanced) as APKs and Magisk modules, per app in `passthru.apps` |
@@ -34,7 +35,7 @@ built; `hestia-gc.yml` collects it daily.
 | `terraform-provider-better-uptime`, `terraform-provider-mimir`, `terraform-provider-posthog` | OpenTofu/Terraform providers nixpkgs doesn't package, built with its `mkProvider` so `opentofu.withPlugins` takes them |
 | `zed-delta` | Zed's Delta agent (not git-delta, so not `delta`) |
 
-`zed-delta`, `steamlink`, `_1password-cli` and `revanced-magisk-module` are unfree. Delta's license is Zed's
+`zed-delta`, `steamlink`, `_1password-cli`, `revanced-magisk-module` and `locus` are unfree (locus only because its repo has no license file yet). Delta's license is Zed's
 [terms](https://zed.dev/terms) plus Delta's
 [Early Access Agreement](https://delta.dev/early-access); the build downloads
 the release from delta.dev, nothing is redistributed here.
