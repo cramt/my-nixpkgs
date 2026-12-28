@@ -88,13 +88,13 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "colibri";
-    version = "2.4.0";
+    version = "2.5.0";
 
     src = fetchFromGitHub {
       owner = "JustVugg";
       repo = "colibri";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-DJG9UouIycgVE+InYvqu7Iy8EdG6JTQH7Frel+wCrw4=";
+      hash = "sha256-EUuXIeBZCymsF7iV6aD1NFqMt2vyCpHraS4zam8gSZk=";
     };
 
     # The engine, its Makefile and the `coli` launcher all live in c/.
