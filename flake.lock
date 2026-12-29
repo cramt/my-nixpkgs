@@ -5,14 +5,15 @@
         "flake-utils": "flake-utils",
         "nixpkgs": [
           "nixpkgs"
-        ]
+        ],
+        "triskaidekaphile": "triskaidekaphile"
       },
       "locked": {
-        "lastModified": 1797927195,
-        "narHash": "sha256-dyZzzdkcdvf6ZLo47IJftoYz3OYX4q1/5EnctVrjCFo=",
+        "lastModified": 1798567860,
+        "narHash": "sha256-mzAdwQe1nUl0/r3R8ScKFmPBQE1QHwRhhjHg7Yq/BFQ=",
         "owner": "cramt",
         "repo": "chief-artificer",
-        "rev": "6b64767938107989df59f1eb09a77034f1d00373",
+        "rev": "680bbaac2366e69e277840b877c0105d2ac9d84a",
         "type": "github"
       },
       "original": {
@@ -73,6 +74,27 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "triskaidekaphile": {
+      "inputs": {
+        "nixpkgs": [
+          "chief-artificer",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798283349,
+        "narHash": "sha256-IvjGVbR2shVHmtrtiLX/scrVXY3rIjmBzNRJ23FOOdw=",
+        "owner": "cramt",
+        "repo": "triskaidekaphile",
+        "rev": "a1f4b452d5c156accc33d6b5a7ba116f40aa38f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cramt",
+        "repo": "triskaidekaphile",
         "type": "github"
       }
     }
