@@ -15,7 +15,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
-      # hestia pushes to ghcr.io/cramt/my-nixpkgs/hestia with the job token.
+      # hestia pushes to ghcr.io/cramt/nixconf/hestia with the job token.
       packages: write
     steps:
       - uses: actions/checkout@v4
@@ -24,26 +24,27 @@ jobs:
           extra-conf: access-tokens = github.com=${{ github.token }}
       - id: hestia-bin
         uses: ./.github/actions/hestia-bin
-      # Substitutes what earlier runs built and pushes what this leg builds,
-      # closure included, so a rerun only builds what changed. Paths
-      # cache.nixos.org signed stay out. Its own registry, not nixconf's fleet
-      # one: hestia names roots <branch>-<system>, and this repo's main-* would
-      # land on nixconf's. Same `oci` in update.yml and hestia-gc.yml.
-      - uses: Mic92/hestia-beta@v4.0.0-beta.3
+      # The fleet cache, nixconf's (its modules/services/hestia-cache.nix):
+      # substitutes what earlier runs built and pushes what this leg builds,
+      # closure included, so luna serves it to hosts and phones. Paths an
+      # upstream cache signed stay out. hestia names roots <branch>-<system>,
+      # so `branch` prefixes ours: a bare main-* would be nixconf's root, and
+      # each GC resets a root to what its latest drains named. nixconf's
+      # hestia-gc.yml collects the whole package, ours included. Pushing needs
+      # this repo granted Write under the package's "Manage Actions access".
+      # Same step in update.yml.
+      - uses: cramt/hestia-beta@main
         with:
           binary: ${{ steps.hestia-bin.outputs.path }}
-          oci: ghcr.io/cramt/my-nixpkgs/hestia
+          oci: ghcr.io/cramt/nixconf/hestia
+          branch: my-nixpkgs-${{ github.ref_name }}
           upstream-cache-filter: true
-          upstream-cache-key-names: cache.nixos.org-1
+          upstream-cache-key-names: >-
+            cache.nixos.org-1
+            nix-community.cachix.org-1
           # t3code-fork-android's closure is GBs on the first push; the 300 s
           # default drain would give up on it.
           drain-timeout: 3600
-      # Hosts and phones substitute my-nixpkgs' packages from cramt.cachix.org,
-      # so it keeps getting everything too.
-      - uses: cachix/cachix-action@v15
-        with:
-          name: cramt
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
       # Everything this system can build; the flake already leaves out what it
       # can't (steamlink on x86, everything but the darwin opt-ins on macOS).
       # Checks too, so a package bump that breaks nixosModules.t3code (a policy

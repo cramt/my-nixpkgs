@@ -99,18 +99,16 @@ jobs:
       # the push build after its commit substitutes it.
       - id: hestia-bin
         uses: ./.github/actions/hestia-bin
-      - uses: Mic92/hestia-beta@v4.0.0-beta.3
+      - uses: cramt/hestia-beta@main
         with:
           binary: ${{ steps.hestia-bin.outputs.path }}
-          oci: ghcr.io/cramt/my-nixpkgs/hestia
+          oci: ghcr.io/cramt/nixconf/hestia
+          branch: my-nixpkgs-${{ github.ref_name }}
           upstream-cache-filter: true
-          upstream-cache-key-names: cache.nixos.org-1
+          upstream-cache-key-names: >-
+            cache.nixos.org-1
+            nix-community.cachix.org-1
           drain-timeout: 3600
-      # Pushing here means each commit below lands with its build already cached.
-      - uses: cachix/cachix-action@v15
-        with:
-          name: cramt
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - run: nix shell nixpkgs#bash nixpkgs#jq --command ./ci/verify.sh bumps results
       - if: always()
         uses: actions/upload-artifact@v4

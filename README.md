@@ -2,10 +2,10 @@
 
 Packages that nixpkgs doesn't have, or has too old, for `x86_64-linux` and
 `aarch64-linux`, plus a few for `aarch64-darwin`. CI keeps them current and
-pushes builds to [cramt.cachix.org](https://cramt.cachix.org). CI's own runs also
-cache through [hestia](https://github.com/Mic92/hestia-beta) at
-`ghcr.io/cramt/my-nixpkgs/hestia`, so a rerun substitutes what an earlier one
-built; `hestia-gc.yml` collects it daily.
+pushes builds through [hestia](https://github.com/Mic92/hestia-beta) to
+nixconf's fleet cache, `ghcr.io/cramt/nixconf/hestia`, under the roots
+`my-nixpkgs-<branch>-<system>`. luna serves that to the fleet, and nixconf's
+`hestia-gc.yml` collects it daily.
 
 | Package | What it is |
 |---|---|
