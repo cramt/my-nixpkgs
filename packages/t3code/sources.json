@@ -1,7 +1,7 @@
 {
-  "version": "0.1.19-nightly.20261229.6992",
-  "hash": "sha256-TvoAKgO0p8y8eqtv7UcWR8FvRVdpRY2DHOiT2oYoJss=",
-  "pnpmDepsHash": "sha256-Q3oOpSQoaZOFPgN3JK+KxO59G99dKf0gW8sFPjdX7Hc=",
+  "version": "0.1.19-nightly.20261230.7005",
+  "hash": "sha256-pp0JCEn/aufufN0K1pzu3K9ea1Qqy/CP72hLzshdifg=",
+  "pnpmDepsHash": "sha256-xXH9Y9x6RjBOpslh1Iqx73NKyXutaKOAF3/kSPY1p3Y=",
   "cargoHash": "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=",
   "spdx": {
     "rev": "c4a7237ec8f4654e867546f9f409749300f1bf4c",
