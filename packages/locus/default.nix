@@ -22,8 +22,8 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "garana";
     repo = "locus";
-    rev = "8348e045595acfcfc855fd675525ba5bc07d3b5f";
-    hash = "sha256-nYX8+43+HpqtnwpPRDwaW8ICjHbXjhEEEoXnYMrXdkg=";
+    rev = "d25d9f818dc208bda030f1c25f013316a17d9eda";
+    hash = "sha256-1hy5AX8zbZUAQplOxkBImwvtLe1Gb0IXoX2XfP0hpy0=";
   };
 
   # Upstream only wires --remote-experts into locus-run, a one-shot CLI, so
