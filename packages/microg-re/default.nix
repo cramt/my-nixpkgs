@@ -5,7 +5,9 @@
 }:
 # Morphe's microG build: Google sign-in for the patched YouTube and YouTube Music
 # without Play Services (revanced-magisk-module's non-root APKs). It installs as
-# app.revanced.android.gms, the name those apps look for. The package is the APK
+# app.morphe.android.gms, the name Morphe's official patches look for since
+# MicroG-RE 8.0.0 renamed it from app.revanced.android.gms
+# (https://github.com/MorpheApp/MicroG-RE/releases/tag/8.0.0). The package is the APK
 # itself, the variant without a launcher icon. sources.json is rewritten by
 # `nix run .#update -- microg-re`.
 let
@@ -26,7 +28,7 @@ in
 
     passthru = {
       inherit version;
-      packageName = "app.revanced.android.gms";
+      packageName = "app.morphe.android.gms";
     };
 
     meta = {
