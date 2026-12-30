@@ -17,13 +17,13 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "locus";
   # Upstream has no tags or releases; CMake's project() still says 0.1.0.
-  version = "0-unstable-2026-12-29";
+  version = "0-unstable-2026-12-30";
 
   src = fetchFromGitHub {
     owner = "garana";
     repo = "locus";
-    rev = "dc9b56f1ea1c1f95cfaa737d9b065c7ba2fa2ef2";
-    hash = "sha256-F9lQdOOElQ9M2n5X++7A3E93ISEGMa/tXl6rSE41vpU=";
+    rev = "8348e045595acfcfc855fd675525ba5bc07d3b5f";
+    hash = "sha256-nYX8+43+HpqtnwpPRDwaW8ICjHbXjhEEEoXnYMrXdkg=";
   };
 
   # Upstream only wires --remote-experts into locus-run, a one-shot CLI, so
