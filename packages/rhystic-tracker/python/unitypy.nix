@@ -19,12 +19,12 @@
 }:
 buildPythonPackage rec {
   pname = "unitypy";
-  version = "1.26.2";
+  version = "1.26.3";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-uJladlXzBNTRouHjlMknBwgJVtx9MC95vQEqCu0pYpw=";
+    hash = "sha256-Oqzw8EFE8n4/c9p4ZSFKHM9suXObz+2Nx9mJ7I7qEqY=";
   };
 
   build-system = [setuptools];
